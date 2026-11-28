@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/widgets/coming_soon.dart';
 import '../../account/presentation/account_page.dart';
+import '../../attendance/presentation/attendance_page.dart';
 import '../../auth/application/session_controller.dart';
 import '../../../core/realtime/realtime_client.dart';
 import '../../chat/application/realtime_providers.dart';
@@ -54,16 +55,7 @@ List<_TabEntry> _tabsFor(AppSpace space) => switch (space) {
           // Messages : groupes de mes catégories + mon canal avec l'administration
           _TabEntry(EmmTab(label: 'Messages', icon: Icons.forum_rounded), ConversationsPage()),
           _TabEntry(EmmTab(label: 'Groupes', icon: Icons.groups_rounded), GroupsPage()),
-          _TabEntry(
-            EmmTab(label: 'Présences', icon: Icons.fact_check_outlined),
-            ComingSoonPage(
-              title: 'Présences',
-              icon: Icons.fact_check_outlined,
-              description: 'L\'appel de chaque séance : présent, retard, malade, absent.',
-              items: ['Feuille d\'appel P / R / M / A', 'Parents prévenus en cas d\'absence', 'Alerte après 3 absences'],
-              screenRef: 'écran 23',
-            ),
-          ),
+          _TabEntry(EmmTab(label: 'Présences', icon: Icons.fact_check_outlined), AttendancePage()),
           _TabEntry(EmmTab(label: 'Profil', icon: Icons.person_rounded), AccountPage()),
         ],
       AppSpace.admin => const [

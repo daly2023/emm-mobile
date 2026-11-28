@@ -1,5 +1,6 @@
 import 'package:emm/app/theme.dart';
 import 'package:emm/features/account/presentation/account_page.dart';
+import 'package:emm/features/attendance/data/attendance_api.dart';
 import 'package:emm/features/auth/application/session_controller.dart';
 import 'package:emm/features/auth/domain/capabilities.dart';
 import 'package:emm/features/auth/domain/user_profile.dart';
@@ -46,6 +47,8 @@ Future<void> _pumpShell(WidgetTester tester, Capabilities caps) async {
         myInvitationsProvider.overrideWith((ref) async => []),
         conversationsProvider.overrideWith((ref) async => []),
         realtimeProvider.overrideWithValue(FakeRealtimeClient()),
+        upcomingSessionsProvider.overrideWith((ref) async => []),
+        pastSessionsProvider.overrideWith((ref) async => []),
       ],
       child: MaterialApp(theme: buildEmmTheme(googleFonts: false), home: const AppShell()),
     ),
