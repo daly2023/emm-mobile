@@ -7,8 +7,8 @@ from rest_framework import serializers
 from apps.club.models import Section
 
 from ..models import Device, User
-from ..validators.contact import normalize_email, normalize_phone
 from ..validators.names import normalize_name
+from .mixins import NormalizedContactMixin
 
 
 class DeviceInfoSerializer(serializers.Serializer):
@@ -17,7 +17,7 @@ class DeviceInfoSerializer(serializers.Serializer):
     app_version = serializers.CharField(max_length=20, required=False, allow_blank=True, default="")
 
 
-class RegisterSerializer(serializers.ModelSerializer):
+class RegisterSerializer(NormalizedContactMixin, serializers.ModelSerializer):
     password = serializers.CharField(write_only=True, style={"input_type": "password"})
     birth_date = serializers.DateField()
     accept_terms = serializers.BooleanField(write_only=True)
@@ -48,19 +48,6 @@ class RegisterSerializer(serializers.ModelSerializer):
             "device",
         ]
         extra_kwargs = {"gender": {"required": True, "allow_blank": False}}
-
-    # Le nettoyage se fait AVANT le contrôle d'unicité : « 22 123 456 » = « +21622123456 »
-    def to_internal_value(self, data):
-        data = data.copy() if hasattr(data, "copy") else dict(data)
-        for field, normalize in (("email", normalize_email), ("phone", normalize_phone)):
-            if data.get(field) in ("", None):
-                data[field] = None
-                continue
-            try:
-                data[field] = normalize(data[field])
-            except DjangoValidationError as exc:
-                raise serializers.ValidationError({field: exc.messages}) from exc
-        return super().to_internal_value(data)
 
     def validate_first_name(self, value):
         return self._name(value)
