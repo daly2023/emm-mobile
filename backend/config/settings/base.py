@@ -120,6 +120,11 @@ SPECTACULAR_SETTINGS = {
 }
 
 # --- Back-office -------------------------------------------------------------
+# Réservé à l'équipe technique (comptes avec « accès à l'administration Django »).
+# En production : adresse secrète, et coupé par défaut (voir prod.py).
+ADMIN_ENABLED = env.bool("ADMIN_ENABLED", default=True)
+ADMIN_URL = env("ADMIN_URL", default="admin/")
+
 UNFOLD = {
     "SITE_TITLE": "EMM Mobile",
     "SITE_HEADER": "EMM Mobile · Administration",
