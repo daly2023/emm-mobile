@@ -9,6 +9,7 @@ import '../../chat/application/realtime_providers.dart';
 import '../../chat/presentation/conversations_page.dart';
 import '../../groups/presentation/groups_page.dart';
 import '../../home/presentation/home_page.dart';
+import '../../validations/presentation/validations_page.dart';
 import '../application/space_controller.dart';
 import '../domain/app_space.dart';
 import 'emm_tab_bar.dart';
@@ -78,15 +79,7 @@ List<_TabEntry> _tabsFor(AppSpace space) => switch (space) {
               screenRef: 'écran 34',
             ),
           ),
-          _TabEntry(
-            EmmTab(label: 'Validations', icon: Icons.how_to_reg_outlined),
-            ComingSoonPage(
-              title: 'Validations',
-              icon: Icons.how_to_reg_outlined,
-              description: 'Les demandes de joueur restantes et les départs à confirmer.',
-              items: ['Demandes de joueur en attente', 'Départs à confirmer', 'Stories à valider'],
-            ),
-          ),
+          _TabEntry(EmmTab(label: 'Validations', icon: Icons.how_to_reg_outlined), ValidationsPage()),
           _TabEntry(EmmTab(label: 'Profil', icon: Icons.person_rounded), AccountPage()),
         ],
     };

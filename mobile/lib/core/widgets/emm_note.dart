@@ -83,7 +83,8 @@ class EmmSectionTitle extends StatelessWidget {
         children: [
           Container(width: 3, height: 16, decoration: BoxDecoration(color: EmmColors.gold500, borderRadius: BorderRadius.circular(2))),
           const SizedBox(width: 8),
-          Text(text, style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w900)),
+          // Un titre long passe à la ligne au lieu de déborder
+          Flexible(child: Text(text, style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w900))),
         ],
       ),
     );
