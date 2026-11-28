@@ -1,1 +1,1 @@
-"""Format JSON de l'API : rempli à l'étape 1."""
+"""Format JSON de l'API des droits."""

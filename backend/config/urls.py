@@ -15,6 +15,7 @@ urlpatterns = [
     *admin_urlpatterns(settings.ADMIN_ENABLED, settings.ADMIN_URL),
     # API de l'app mobile
     path("api/v1/", include("apps.accounts.urls")),
+    path("api/v1/", include("apps.access.urls")),
     # Schéma de l'API (sert à générer le client Flutter)
     path("api/schema/", SpectacularAPIView.as_view(), name="api-schema"),
 ]
