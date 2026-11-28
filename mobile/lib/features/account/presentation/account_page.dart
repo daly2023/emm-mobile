@@ -9,6 +9,9 @@ import '../../../core/widgets/emm_note.dart';
 import '../../auth/application/session_controller.dart';
 import '../../auth/domain/device_session.dart';
 import '../../auth/presentation/account_created_page.dart';
+import 'change_password_page.dart';
+import 'edit_contact_page.dart';
+import 'verify_email_page.dart';
 
 /// Liste des appareils connectés, rechargée à la demande.
 final devicesProvider = FutureProvider.autoDispose<List<DeviceSession>>(
@@ -34,8 +37,23 @@ class AccountPage extends ConsumerWidget {
     );
   }
 
-  void _soon(BuildContext context, String what) =>
-      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('$what : bientôt disponible.')));
+  void _open(BuildContext context, Widget page) =>
+      Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => page));
+
+  Future<void> _revokeOthers(BuildContext context, WidgetRef ref) async {
+    final messenger = ScaffoldMessenger.of(context);
+    try {
+      final message = await ref.read(authApiProvider).revokeOtherDevices();
+      ref.invalidate(devicesProvider);
+      messenger.showSnackBar(SnackBar(content: Text(message)));
+    } on ApiException catch (error) {
+      messenger.showSnackBar(SnackBar(content: Text(error.message)));
+    }
+  }
+
+  Future<void> _confirmDelete(BuildContext context) async {
+    await showDialog<void>(context: context, builder: (_) => const _DeleteAccountDialog());
+  }
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -96,20 +114,27 @@ class AccountPage extends ConsumerWidget {
               ),
             ),
             const EmmSectionTitle('Récupération du compte'),
-            EmmInfoRow(
-              label: user.email ?? 'E-mail',
-              trailing: _ContactStatus(
-                present: user.email != null,
-                verified: user.isEmailVerified,
-                onAdd: () => _soon(context, 'Ajouter un e-mail'),
+            InkWell(
+              onTap: () => _open(context, EditContactPage(kind: ContactKind.email, initialValue: user.email)),
+              child: EmmInfoRow(
+                label: user.email ?? 'E-mail',
+                trailing: _ContactStatus(
+                  present: user.email != null,
+                  verified: user.isEmailVerified,
+                  onAdd: () => _open(context, const EditContactPage(kind: ContactKind.email)),
+                  onVerify: () => _open(context, const VerifyEmailPage()),
+                ),
               ),
             ),
-            EmmInfoRow(
-              label: user.phone ?? 'Téléphone',
-              trailing: _ContactStatus(
-                present: user.phone != null,
-                verified: user.isPhoneVerified,
-                onAdd: () => _soon(context, 'Ajouter un téléphone'),
+            InkWell(
+              onTap: () => _open(context, EditContactPage(kind: ContactKind.phone, initialValue: user.phone)),
+              child: EmmInfoRow(
+                label: user.phone ?? 'Téléphone',
+                trailing: _ContactStatus(
+                  present: user.phone != null,
+                  verified: user.isPhoneVerified,
+                  onAdd: () => _open(context, const EditContactPage(kind: ContactKind.phone)),
+                ),
               ),
             ),
             if (!user.hasRecoveryContact) ...[
@@ -129,12 +154,33 @@ class AccountPage extends ConsumerWidget {
               error: (error, _) => EmmErrorBanner(error is ApiException ? error.message : 'Impossible de charger les appareils.'),
               data: (list) => Column(children: [for (final d in list) _DeviceTile(device: d)]),
             ),
+            const EmmSectionTitle('Sécurité'),
+            _ActionRow(
+              icon: Icons.key_rounded,
+              label: 'Changer mon mot de passe',
+              onTap: () => _open(context, const ChangePasswordPage()),
+            ),
+            _ActionRow(
+              icon: Icons.devices_outlined,
+              label: 'Déconnecter tous les autres appareils',
+              onTap: () => _revokeOthers(context, ref),
+            ),
             const SizedBox(height: 24),
             EmmButton(
               label: 'Se déconnecter',
               style: EmmButtonStyle.ghost,
               icon: const Icon(Icons.logout, color: EmmColors.danger, size: 18),
               onPressed: () => ref.read(sessionProvider.notifier).logout(),
+            ),
+            const SizedBox(height: 18),
+            Center(
+              child: TextButton(
+                onPressed: () => _confirmDelete(context),
+                child: const Text(
+                  'Supprimer mon compte',
+                  style: TextStyle(color: EmmColors.danger, fontWeight: FontWeight.w700, fontSize: 12),
+                ),
+              ),
             ),
           ],
         ),
@@ -144,11 +190,14 @@ class AccountPage extends ConsumerWidget {
 }
 
 class _ContactStatus extends StatelessWidget {
-  const _ContactStatus({required this.present, required this.verified, required this.onAdd});
+  const _ContactStatus({required this.present, required this.verified, required this.onAdd, this.onVerify});
 
   final bool present;
   final bool verified;
   final VoidCallback onAdd;
+
+  /// Pour l'e-mail : ouvrir la vérification. Absent pour le téléphone (SMS pas encore activés).
+  final VoidCallback? onVerify;
 
   @override
   Widget build(BuildContext context) {
@@ -158,9 +207,112 @@ class _ContactStatus extends StatelessWidget {
         child: const Text('+ Ajouter', style: TextStyle(color: EmmColors.cyan500, fontWeight: FontWeight.w800)),
       );
     }
-    return Text(
-      verified ? '✓ vérifié' : 'non vérifié',
-      style: TextStyle(color: verified ? EmmColors.ok : EmmColors.ink400, fontWeight: FontWeight.w800),
+    if (verified) {
+      return const Text('✓ vérifié', style: TextStyle(color: EmmColors.ok, fontWeight: FontWeight.w800));
+    }
+    if (onVerify != null) {
+      return InkWell(
+        onTap: onVerify,
+        child: const Text('Vérifier', style: TextStyle(color: EmmColors.gold300, fontWeight: FontWeight.w800)),
+      );
+    }
+    return const Text('non vérifié', style: TextStyle(color: EmmColors.ink400, fontWeight: FontWeight.w800));
+  }
+}
+
+class _ActionRow extends StatelessWidget {
+  const _ActionRow({required this.icon, required this.label, required this.onTap});
+
+  final IconData icon;
+  final String label;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return InkWell(
+      onTap: onTap,
+      child: Container(
+        padding: const EdgeInsets.symmetric(vertical: 14),
+        decoration: BoxDecoration(border: Border(bottom: BorderSide(color: Colors.white.withValues(alpha: .07)))),
+        child: Row(
+          children: [
+            Icon(icon, size: 18, color: EmmColors.cyan500),
+            const SizedBox(width: 12),
+            Expanded(child: Text(label, style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 13))),
+            const Icon(Icons.chevron_right, color: EmmColors.ink400),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// Confirmation de la suppression du compte, avec le mot de passe.
+class _DeleteAccountDialog extends ConsumerStatefulWidget {
+  const _DeleteAccountDialog();
+
+  @override
+  ConsumerState<_DeleteAccountDialog> createState() => _DeleteAccountDialogState();
+}
+
+class _DeleteAccountDialogState extends ConsumerState<_DeleteAccountDialog> {
+  final _password = TextEditingController();
+  bool _loading = false;
+  String? _error;
+
+  @override
+  void dispose() {
+    _password.dispose();
+    super.dispose();
+  }
+
+  Future<void> _delete() async {
+    setState(() {
+      _loading = true;
+      _error = null;
+    });
+    try {
+      await ref.read(sessionProvider.notifier).deleteAccount(_password.text);
+      // L'aiguillage de l'app revient à l'accueil et ferme cette fenêtre.
+    } on ApiException catch (error) {
+      if (mounted) setState(() => _error = error.fields['password'] ?? error.fields['current_password'] ?? error.message);
+    } finally {
+      if (mounted) setState(() => _loading = false);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return AlertDialog(
+      backgroundColor: EmmColors.navy800,
+      title: const Text('Supprimer mon compte ?', style: TextStyle(fontWeight: FontWeight.w900)),
+      content: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          const Text(
+            'Ton compte sera supprimé définitivement : tes informations personnelles sont effacées et '
+            'tu ne pourras plus te connecter. Ton historique au club (matchs, saisons) est conservé sans ton nom.',
+            style: TextStyle(color: EmmColors.ink200, height: 1.5, fontSize: 13),
+          ),
+          const SizedBox(height: 14),
+          TextField(
+            controller: _password,
+            obscureText: true,
+            decoration: InputDecoration(hintText: 'Ton mot de passe, pour confirmer', errorText: _error, errorMaxLines: 3),
+          ),
+        ],
+      ),
+      actions: [
+        TextButton(onPressed: _loading ? null : () => Navigator.of(context).pop(), child: const Text('Annuler')),
+        TextButton(
+          onPressed: _loading ? null : _delete,
+          child: Text(
+            _loading ? 'Suppression…' : 'Supprimer définitivement',
+            style: const TextStyle(color: EmmColors.danger, fontWeight: FontWeight.w800),
+          ),
+        ),
+      ],
     );
   }
 }

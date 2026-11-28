@@ -88,6 +88,18 @@ class SessionController extends Notifier<SessionState> {
     state = SessionState(status: SessionStatus.signedIn, user: user);
   }
 
+  /// Met à jour le profil affiché après une modification (e-mail, téléphone…).
+  void updateUser(UserProfile user) {
+    state = SessionState(status: SessionStatus.signedIn, user: user, justRegistered: state.justRegistered);
+  }
+
+  /// Supprime définitivement le compte, puis revient à l'accueil.
+  Future<void> deleteAccount(String password) async {
+    await _api.deleteAccount(password);
+    await _storage.clear();
+    state = const SessionState(status: SessionStatus.signedOut, notice: 'Ton compte a été supprimé.');
+  }
+
   void acknowledgeWelcome() {
     state = SessionState(status: SessionStatus.signedIn, user: state.user);
   }

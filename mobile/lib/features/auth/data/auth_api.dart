@@ -52,6 +52,44 @@ class AuthApi {
         return UserProfile.fromJson(response.data!);
       });
 
+  /// Ajouter, modifier ou retirer (valeur vide) son e-mail ou son téléphone.
+  /// Seuls les champs passés sont modifiés.
+  Future<UserProfile> updateContact({String? email, String? phone}) => _call(() async {
+        final data = <String, dynamic>{
+          if (email != null) 'email': email.trim().isEmpty ? null : email.trim(),
+          if (phone != null) 'phone': phone.trim().isEmpty ? null : phone.trim(),
+        };
+        final response = await _dio.patch<Map<String, dynamic>>('/api/v1/me/', data: data);
+        return UserProfile.fromJson(response.data!);
+      });
+
+  Future<String> sendEmailCode() => _call(() async {
+        final response = await _dio.post<Map<String, dynamic>>('/api/v1/me/email/send-code/');
+        return response.data!['detail'] as String;
+      });
+
+  Future<UserProfile> verifyEmail(String code) => _call(() async {
+        final response = await _dio.post<Map<String, dynamic>>('/api/v1/me/email/verify/', data: {'code': code.trim()});
+        return UserProfile.fromJson(response.data!);
+      });
+
+  Future<String> changePassword({required String currentPassword, required String newPassword}) => _call(() async {
+        final response = await _dio.post<Map<String, dynamic>>(
+          '/api/v1/me/password/',
+          data: {'current_password': currentPassword, 'new_password': newPassword},
+        );
+        return response.data!['detail'] as String;
+      });
+
+  Future<String> revokeOtherDevices() => _call(() async {
+        final response = await _dio.post<Map<String, dynamic>>('/api/v1/me/devices/revoke-others/');
+        return response.data!['detail'] as String;
+      });
+
+  Future<void> deleteAccount(String password) => _call(() async {
+        await _dio.post<void>('/api/v1/me/delete/', data: {'password': password});
+      });
+
   Future<List<DeviceSession>> devices() => _call(() async {
         final response = await _dio.get<List<dynamic>>('/api/v1/me/devices/');
         return response.data!.map((d) => DeviceSession.fromJson(d as Map<String, dynamic>)).toList();

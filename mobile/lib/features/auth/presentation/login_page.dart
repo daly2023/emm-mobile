@@ -106,17 +106,19 @@ class _LoginPageState extends ConsumerState<LoginPage> {
               const OrDivider(),
               const SocialSignInButtons(),
               const SizedBox(height: 16),
-              const Row(
-                mainAxisAlignment: MainAxisAlignment.center,
+              const Wrap(
+                alignment: WrapAlignment.center,
+                crossAxisAlignment: WrapCrossAlignment.center,
+                spacing: 6,
                 children: [
                   Icon(Icons.lock_outline, size: 14, color: EmmColors.ok),
-                  SizedBox(width: 6),
                   Text('Connexion chiffrée · blocage 15 min après 5 essais', style: TextStyle(fontSize: 11, color: EmmColors.ink200)),
                 ],
               ),
               const SizedBox(height: 8),
-              Row(
-                mainAxisAlignment: MainAxisAlignment.center,
+              Wrap(
+                alignment: WrapAlignment.center,
+                crossAxisAlignment: WrapCrossAlignment.center,
                 children: [
                   const Text('Pas encore de compte ?', style: TextStyle(fontSize: 13, color: EmmColors.ink200)),
                   TextButton(
