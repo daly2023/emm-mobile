@@ -36,6 +36,7 @@ INSTALLED_APPS = [
     "apps.club",
     "apps.members",
     "apps.media",
+    "apps.messaging",
 ]
 
 MIDDLEWARE = [

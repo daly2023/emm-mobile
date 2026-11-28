@@ -16,6 +16,7 @@ urlpatterns = [
     # API de l'app mobile
     path("api/v1/", include("apps.accounts.urls")),
     path("api/v1/", include("apps.access.urls")),
+    path("api/v1/", include("apps.messaging.urls")),
     # Schéma de l'API (sert à générer le client Flutter)
     path("api/schema/", SpectacularAPIView.as_view(), name="api-schema"),
 ]
