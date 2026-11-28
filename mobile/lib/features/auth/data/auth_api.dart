@@ -4,6 +4,7 @@ import '../../../app/config.dart';
 import '../../../core/api/api_client.dart';
 import '../../../core/api/api_exception.dart';
 import '../../../core/auth/token_storage.dart';
+import '../domain/capabilities.dart';
 import '../domain/device_session.dart';
 import '../domain/registration_form.dart';
 import '../domain/user_profile.dart';
@@ -50,6 +51,11 @@ class AuthApi {
   Future<UserProfile> me() => _call(() async {
         final response = await _dio.get<Map<String, dynamic>>('/api/v1/me/');
         return UserProfile.fromJson(response.data!);
+      });
+
+  Future<Capabilities> capabilities() => _call(() async {
+        final response = await _dio.get<Map<String, dynamic>>('/api/v1/me/capabilities/');
+        return Capabilities.fromJson(response.data!);
       });
 
   /// Ajouter, modifier ou retirer (valeur vide) son e-mail ou son téléphone.

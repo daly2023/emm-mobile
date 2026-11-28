@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../features/account/presentation/account_page.dart';
 import '../features/auth/application/session_controller.dart';
 import '../features/auth/presentation/account_created_page.dart';
+import '../features/shell/presentation/app_shell.dart';
 import '../features/splash/presentation/splash_page.dart';
 import 'theme.dart';
 
@@ -28,7 +28,7 @@ class EmmApp extends StatelessWidget {
 /// - inconnu (démarrage) → écran d'attente
 /// - déconnecté → splash (Se connecter / Créer mon compte)
 /// - juste inscrit → « Compte créé » (identifiant + Mon ID)
-/// - connecté → Mon compte (en attendant l'accueil complet de l'app)
+/// - connecté → la structure de l'app (onglets selon le rôle)
 class _SessionGate extends ConsumerWidget {
   const _SessionGate();
 
@@ -50,7 +50,7 @@ class _SessionGate extends ConsumerWidget {
       SessionStatus.unknown => const _Loading(),
       SessionStatus.signedOut => const SplashPage(),
       SessionStatus.signedIn when session.justRegistered => const AccountCreatedPage(),
-      SessionStatus.signedIn => const AccountPage(),
+      SessionStatus.signedIn => const AppShell(),
     };
   }
 }

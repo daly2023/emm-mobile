@@ -9,6 +9,8 @@ import '../../../core/widgets/emm_note.dart';
 import '../../auth/application/session_controller.dart';
 import '../../auth/domain/device_session.dart';
 import '../../auth/presentation/account_created_page.dart';
+import '../../shell/application/space_controller.dart';
+import '../../shell/domain/app_space.dart';
 import 'change_password_page.dart';
 import 'edit_contact_page.dart';
 import 'verify_email_page.dart';
@@ -91,6 +93,7 @@ class AccountPage extends ConsumerWidget {
                 child: Text('Demande de joueur en attente : donne ton ID à ton coach pour qu\'il t\'ajoute à son groupe.'),
               ),
             ],
+            const _SpaceSwitcher(),
             const EmmSectionTitle('Mes identifiants'),
             EmmInfoRow(
               label: 'Identifiant de connexion',
@@ -217,6 +220,32 @@ class _ContactStatus extends StatelessWidget {
       );
     }
     return const Text('non vérifié', style: TextStyle(color: EmmColors.ink400, fontWeight: FontWeight.w800));
+  }
+}
+
+/// Choix de l'espace affiché, seulement si la personne en a plusieurs
+/// (ex. un coach qui est aussi supporter).
+class _SpaceSwitcher extends ConsumerWidget {
+  const _SpaceSwitcher();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final spaces = ref.watch(availableSpacesProvider);
+    if (spaces.length < 2) return const SizedBox.shrink();
+    final current = ref.watch(currentSpaceProvider);
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        const EmmSectionTitle('Mon espace'),
+        SegmentedButton<AppSpace>(
+          segments: [
+            for (final s in spaces) ButtonSegment(value: s, label: Text(s.label), icon: Icon(s.icon, size: 16)),
+          ],
+          selected: {current},
+          onSelectionChanged: (selection) => ref.read(currentSpaceProvider.notifier).choose(selection.first),
+        ),
+      ],
+    );
   }
 }
 
