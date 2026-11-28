@@ -1,10 +1,20 @@
 # EMM Mobile — application Flutter (Android + iOS)
 
-Ce dossier accueillera l'application mobile. Le projet Flutter sera créé à l'étape 1 (voir [docs/ARCHITECTURE.md](../docs/ARCHITECTURE.md) §9 et §13).
+Projet Flutter créé avec `flutter create`, **non modifié** pour l'instant (application compteur d'exemple). Voir [docs/ARCHITECTURE.md](../docs/ARCHITECTURE.md) §9 et §13.
 
-## En attente
+| | |
+|---|---|
+| Identifiant Android et iOS | `tn.makaremmahdia1937.emm` (définitif après publication sur les stores) |
+| Nom du paquet Dart | `emm` |
+| Plateformes | Android, iOS |
+| Créé avec | Flutter 3.41.9 · Dart 3.11.5 |
 
-- L'identifiant de l'app (définitif après publication sur les stores) : `tn.makaremmahdia1937.emm` ou `tn.makarem1937.emm`.
+## Lancer l'app sur Android
+
+```powershell
+cd mobile
+flutter run
+```
 
 ## Ce qu'il contiendra
 
