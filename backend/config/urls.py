@@ -1,6 +1,7 @@
 from django.conf import settings
 from django.contrib import admin
-from django.urls import path
+from django.urls import include, path
+from drf_spectacular.views import SpectacularAPIView, SpectacularSwaggerView
 
 
 def admin_urlpatterns(enabled: bool, url: str) -> list:
@@ -10,7 +11,16 @@ def admin_urlpatterns(enabled: bool, url: str) -> list:
     return [path(url.strip("/") + "/", admin.site.urls)]
 
 
-# Lot 1 : uniquement le back-office. L'API /api/v1/ arrive à l'étape 1.
 urlpatterns = [
     *admin_urlpatterns(settings.ADMIN_ENABLED, settings.ADMIN_URL),
+    # API de l'app mobile
+    path("api/v1/", include("apps.accounts.urls")),
+    # Schéma de l'API (sert à générer le client Flutter)
+    path("api/schema/", SpectacularAPIView.as_view(), name="api-schema"),
 ]
+
+if settings.DEBUG:
+    # Documentation interactive de l'API, en développement seulement
+    urlpatterns += [
+        path("api/docs/", SpectacularSwaggerView.as_view(url_name="api-schema"), name="api-docs"),
+    ]

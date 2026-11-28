@@ -1,5 +1,6 @@
 """Réglages communs à tous les environnements (voir docs/ARCHITECTURE.md §2 et §6)."""
 
+from datetime import timedelta
 from pathlib import Path
 
 import environ
@@ -23,6 +24,7 @@ INSTALLED_APPS = [
     "django.contrib.messages",
     "django.contrib.staticfiles",
     # Bibliothèques
+    "corsheaders",
     "rest_framework",
     "rest_framework_simplejwt.token_blacklist",
     "django_filters",
@@ -38,6 +40,7 @@ INSTALLED_APPS = [
 
 MIDDLEWARE = [
     "django.middleware.security.SecurityMiddleware",
+    "corsheaders.middleware.CorsMiddleware",
     "django.contrib.sessions.middleware.SessionMiddleware",
     "django.middleware.locale.LocaleMiddleware",
     "django.middleware.common.CommonMiddleware",
@@ -108,16 +111,43 @@ STATIC_ROOT = BASE_DIR / "staticfiles"
 # --- API ---------------------------------------------------------------------
 REST_FRAMEWORK = {
     "DEFAULT_AUTHENTICATION_CLASSES": [
-        "rest_framework_simplejwt.authentication.JWTAuthentication",
+        # JWT + refus des tokens d'un appareil déconnecté
+        "apps.accounts.services.authentication.DeviceJWTAuthentication",
     ],
+    "DEFAULT_THROTTLE_CLASSES": ["rest_framework.throttling.ScopedRateThrottle"],
     "DEFAULT_PERMISSION_CLASSES": ["rest_framework.permissions.IsAuthenticated"],
     "DEFAULT_SCHEMA_CLASS": "drf_spectacular.openapi.AutoSchema",
+    # Format d'erreur unique : {"code", "message", "fields"} (§10.1)
+    "EXCEPTION_HANDLER": "apps.common.api.exceptions.emm_exception_handler",
+    # Limite du nombre de tentatives, contre les robots (§6.6)
+    "DEFAULT_THROTTLE_RATES": {
+        "auth_login": "10/min",
+        "auth_register": "5/min",
+    },
 }
 
 SPECTACULAR_SETTINGS = {
     "TITLE": "EMM Mobile API",
     "VERSION": "0.1.0",
 }
+
+# --- Tokens JWT (§6 et §6.8) -------------------------------------------------
+SIMPLE_JWT = {
+    "ACCESS_TOKEN_LIFETIME": timedelta(minutes=15),
+    "REFRESH_TOKEN_LIFETIME": timedelta(days=30),
+    "ROTATE_REFRESH_TOKENS": True,  # chaque renouvellement donne un nouveau refresh…
+    "BLACKLIST_AFTER_ROTATION": True,  # … et l'ancien est mis sur liste noire
+    "UPDATE_LAST_LOGIN": True,
+    "USER_ID_FIELD": "id",
+    "USER_ID_CLAIM": "user_id",
+}
+
+# --- Connexion ---------------------------------------------------------------
+LOGIN_MAX_FAILURES = 5  # échecs avant blocage temporaire
+LOGIN_LOCK_MINUTES = 15
+
+# --- Appels depuis l'app (CORS) : aucun par défaut, ouvert en développement ---
+CORS_ALLOWED_ORIGINS = env.list("CORS_ALLOWED_ORIGINS", default=[])
 
 # --- Back-office -------------------------------------------------------------
 # Réservé à l'équipe technique (comptes avec « accès à l'administration Django »).

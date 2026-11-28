@@ -7,6 +7,7 @@ djangorestframework>=3.16
 django-filter
 drf-spectacular                     # schéma OpenAPI, génère le client Flutter
 djangorestframework-simplejwt       # connexion par jetons JWT
+django-cors-headers                 # autorise l'app à appeler l'API (CORS)
 
 # Base de données
 psycopg[binary]>=3.2                # pilote PostgreSQL

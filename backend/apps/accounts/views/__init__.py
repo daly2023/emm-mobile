@@ -1,1 +1,1 @@
-"""Points d'entrée de l'API : remplis à l'étape 1."""
+"""Points d'entrée de l'API des comptes."""

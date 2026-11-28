@@ -1,4 +1,8 @@
-"""Téléphone connecté : notifications push et déconnexion à distance."""
+"""Appareil connecté : notifications push et déconnexion à distance.
+
+Chaque connexion crée un appareil. Ses tokens portent son identifiant (`device_id`) :
+le déconnecter à distance coupe immédiatement tous ses tokens.
+"""
 
 from django.conf import settings
 from django.db import models
@@ -10,6 +14,7 @@ class Device(TimeStampedModel):
     class Platform(models.TextChoices):
         ANDROID = "android", "Android"
         IOS = "ios", "iOS"
+        WEB = "web", "Navigateur (tests)"
 
     user = models.ForeignKey(
         settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="devices"
@@ -29,3 +34,7 @@ class Device(TimeStampedModel):
 
     def __str__(self) -> str:
         return f"{self.name or self.get_platform_display()} · {self.user}"
+
+    @property
+    def is_revoked(self) -> bool:
+        return self.revoked_at is not None
