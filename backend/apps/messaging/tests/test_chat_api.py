@@ -144,6 +144,27 @@ def test_removed_player_can_no_longer_read_the_group(
     assert client_for(user).get(f"/api/v1/conversations/{group.pk}/messages/").status_code == 404
 
 
+def test_message_is_sent_even_if_realtime_is_down(coach, group, monkeypatch):
+    """Redis arrêté : le message est quand même enregistré et l'envoi réussit."""
+
+    class BrokenLayer:
+        async def group_send(self, *args, **kwargs):
+            raise ConnectionError("Redis indisponible")
+
+    monkeypatch.setattr(
+        "apps.messaging.realtime.broadcast.get_channel_layer", lambda: BrokenLayer()
+    )
+    api = client_for(coach)
+    with __import__("django.test", fromlist=["TestCase"]).TestCase.captureOnCommitCallbacks(
+        execute=True
+    ):
+        response = api.post(
+            f"/api/v1/conversations/{group.pk}/messages/", {"body": "Salut"}, format="json"
+        )
+    assert response.status_code == 201
+    assert group.messages.filter(body="Salut").exists()
+
+
 def test_empty_message_is_refused(coach, group):
     response = client_for(coach).post(
         f"/api/v1/conversations/{group.pk}/messages/", {"body": "   "}, format="json"

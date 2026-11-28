@@ -1,5 +1,7 @@
 """Pousser un nouveau message, en temps réel, à toutes les personnes qui y ont accès."""
 
+import logging
+
 from asgiref.sync import async_to_sync
 from channels.layers import get_channel_layer
 from django.db import transaction
@@ -13,6 +15,8 @@ from apps.accounts.models import User
 from ..models import Conversation, Message
 from ..services.staff_channels import ADMIN_ROLES, is_staff_member
 from .consumers import user_group
+
+logger = logging.getLogger(__name__)
 
 
 def recipients(conversation: Conversation) -> set:
@@ -81,9 +85,14 @@ def broadcast_message(message: Message) -> None:
     targets = recipients(message.conversation)
 
     def _send():
-        for user_id in targets:
-            async_to_sync(layer.group_send)(
-                user_group(user_id), {"type": "chat.event", "payload": payload}
-            )
+        try:
+            for user_id in targets:
+                async_to_sync(layer.group_send)(
+                    user_group(user_id), {"type": "chat.event", "payload": payload}
+                )
+        except Exception:  # noqa: BLE001
+            # Redis indisponible : le message est déjà enregistré, l'app le récupérera
+            # par sa vérification de secours. L'envoi ne doit jamais échouer pour ça.
+            logger.warning("Temps réel indisponible : message %s non poussé", message.pk)
 
     transaction.on_commit(_send)
