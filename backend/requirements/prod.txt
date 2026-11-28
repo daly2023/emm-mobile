@@ -1,0 +1,2 @@
+# Serveur de production : uniquement les bibliothèques de base
+-r base.txt

@@ -1,0 +1,7 @@
+# Outils de développement et de tests (pas installés sur le serveur)
+-r base.txt
+
+pytest
+pytest-django
+factory-boy                         # données de test
+ruff                                # vérification et mise en forme du code

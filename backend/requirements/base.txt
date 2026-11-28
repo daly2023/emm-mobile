@@ -1,0 +1,43 @@
+# Bibliothèques du back-end EMM Mobile (voir docs/ARCHITECTURE.md §2.1)
+# Installées en production ET en développement.
+
+# Django et API
+Django>=5.2,<5.3                    # version LTS (support jusqu'en avril 2028)
+djangorestframework>=3.16
+django-filter
+drf-spectacular                     # schéma OpenAPI, génère le client Flutter
+djangorestframework-simplejwt       # connexion par jetons JWT
+
+# Base de données
+psycopg[binary]>=3.2                # pilote PostgreSQL
+
+# Temps réel (chat) et tâches de fond
+channels>=4.2
+channels-redis
+celery>=5.5
+django-celery-beat
+redis
+
+# Fichiers et images (Cloudflare R2, compatible S3)
+django-storages[s3]
+boto3
+Pillow
+
+# Notifications push
+firebase-admin
+
+# Connexion Google / Apple
+google-auth
+PyJWT
+
+# Back-office
+django-unfold
+
+# Sécurité, configuration, utilitaires
+cryptography                        # champs chiffrés
+django-environ                      # variables d'environnement (.env)
+Unidecode                           # identifiant de connexion sans accents (ahmed.benali)
+
+# Serveur et suivi des erreurs
+uvicorn[standard]
+sentry-sdk
