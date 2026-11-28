@@ -821,6 +821,31 @@ La biométrie **ne passe jamais par le serveur** : elle ouvre seulement le coffr
 - **Consentements** : CGU versionnées, autorisation parentale, droit à l'image des mineurs.
 - **INPDP** (loi tunisienne 2004-63) : déclaration du traitement. Les serveurs étant dans l'UE, le transfert est à mentionner.
 
+### 6.8 Ce qui est en place dès la V1, et ce qui est à régler plus tard
+
+> Choix du 28/11/2026 : **ne pas complexifier la V1**. On démarre avec une base de sécurité solide et des réglages par défaut simples. Les points ci-dessous seront décidés plus tard. Aucun ne demande de refaire la base de données : ils s'ajoutent.
+
+**En place dès la V1 (le minimum indispensable) :**
+- Mots de passe enregistrés sous forme d'empreinte **Argon2**, jamais en clair. Règles : 8 caractères au minimum, refus des mots de passe trop courants.
+- Blocage temporaire après plusieurs échecs, et limite du nombre de tentatives par minute.
+- Tokens JWT : **access de 15 min, refresh de 30 jours**, avec rotation et liste noire (`djangorestframework-simplejwt`, pas de système maison).
+- Refresh rangé dans le coffre-fort du téléphone (Keychain / Keystore).
+- « Mes appareils » et déconnexion à distance.
+- Droits revérifiés par le serveur à chaque demande. Retirer un rôle a un effet immédiat.
+- Jetons Google / Apple vérifiés par notre serveur.
+- HTTPS partout, secrets hors de Git, journal d'audit des actions d'administration.
+- Face ID / empreinte **proposés, facultatifs**.
+
+**À régler plus tard :**
+
+| # | Sujet | Proposition à discuter |
+|---|---|---|
+| S1 | **Double authentification des comptes sensibles** (admin, directeur, finances) | Code d'une application d'authentification (Google / Microsoft Authenticator), gratuit et sans SMS. Obligatoire pour ces rôles ? **Fortement recommandé avant de confier l'app au club** |
+| S2 | **Durée des tokens** | 15 min / 30 jours au départ. Passer le refresh à 60 jours pour les supporters ? |
+| S3 | **Face ID / empreinte obligatoires** pour le staff et les admins | Pour qu'un téléphone prêté n'ouvre pas les données des joueurs |
+| S4 | **Vérification par SMS** | Voir §6.1.3 et le point 15 du §14 (frais à discuter avec le club) |
+| S5 | **Alerte de connexion sur un nouvel appareil** | Notification dans l'app sur les autres appareils, ou e-mail si un e-mail est renseigné |
+
 ---
 
 ## 7. Paiement interchangeable

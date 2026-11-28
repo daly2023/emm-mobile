@@ -34,6 +34,7 @@ PyJWT
 django-unfold
 
 # Sécurité, configuration, utilitaires
+argon2-cffi                         # empreinte des mots de passe (Argon2)
 cryptography                        # champs chiffrés
 django-environ                      # variables d'environnement (.env)
 Unidecode                           # identifiant de connexion sans accents (ahmed.benali)
