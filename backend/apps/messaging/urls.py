@@ -2,6 +2,7 @@
 
 from django.urls import path
 
+from .views.chat import ConversationDetailView, ConversationListView, MarkReadView, MessageListView
 from .views.groups import (
     AddMemberView,
     AddWholeCategoryView,
@@ -14,6 +15,24 @@ from .views.groups import (
 from .views.invitations import AcceptInvitationView, DeclineInvitationView, MyInvitationsView
 
 urlpatterns = [
+    # Conversations et messages
+    path("conversations/", ConversationListView.as_view(), name="conversations"),
+    path(
+        "conversations/<uuid:conversation_id>/",
+        ConversationDetailView.as_view(),
+        name="conversation-detail",
+    ),
+    path(
+        "conversations/<uuid:conversation_id>/messages/",
+        MessageListView.as_view(),
+        name="conversation-messages",
+    ),
+    path(
+        "conversations/<uuid:conversation_id>/read/",
+        MarkReadView.as_view(),
+        name="conversation-read",
+    ),
+    # Groupes du coach
     path("groups/", GroupListView.as_view(), name="groups"),
     path("groups/categories/", ManageableCategoriesView.as_view(), name="groups-categories"),
     path("groups/<uuid:group_id>/", GroupDetailView.as_view(), name="group-detail"),

@@ -3,6 +3,7 @@
 from .conversation import Conversation
 from .group_invitation import GroupInvitation
 from .group_player import GroupPlayer
+from .message import Message
 from .participant import Participant
 
-__all__ = ["Conversation", "GroupInvitation", "GroupPlayer", "Participant"]
+__all__ = ["Conversation", "GroupInvitation", "GroupPlayer", "Message", "Participant"]
