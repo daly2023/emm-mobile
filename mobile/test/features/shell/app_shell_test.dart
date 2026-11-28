@@ -3,6 +3,7 @@ import 'package:emm/features/account/presentation/account_page.dart';
 import 'package:emm/features/auth/application/session_controller.dart';
 import 'package:emm/features/auth/domain/capabilities.dart';
 import 'package:emm/features/auth/domain/user_profile.dart';
+import 'package:emm/features/chat/application/realtime_providers.dart';
 import 'package:emm/features/chat/data/chat_api.dart';
 import 'package:emm/features/groups/data/groups_api.dart';
 import 'package:emm/features/shell/domain/app_space.dart';
@@ -10,6 +11,8 @@ import 'package:emm/features/shell/presentation/app_shell.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+
+import '../../helpers/fake_realtime.dart';
 
 const _user = UserProfile(
   id: '1',
@@ -42,6 +45,7 @@ Future<void> _pumpShell(WidgetTester tester, Capabilities caps) async {
         groupsProvider.overrideWith((ref) async => []),
         myInvitationsProvider.overrideWith((ref) async => []),
         conversationsProvider.overrideWith((ref) async => []),
+        realtimeProvider.overrideWithValue(FakeRealtimeClient()),
       ],
       child: MaterialApp(theme: buildEmmTheme(googleFonts: false), home: const AppShell()),
     ),

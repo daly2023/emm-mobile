@@ -4,6 +4,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/widgets/coming_soon.dart';
 import '../../account/presentation/account_page.dart';
 import '../../auth/application/session_controller.dart';
+import '../../../core/realtime/realtime_client.dart';
+import '../../chat/application/realtime_providers.dart';
 import '../../chat/presentation/conversations_page.dart';
 import '../../groups/presentation/groups_page.dart';
 import '../../home/presentation/home_page.dart';
@@ -99,6 +101,20 @@ class AppShell extends ConsumerStatefulWidget {
 
 class _AppShellState extends ConsumerState<AppShell> {
   int _index = 0;
+  late final RealtimeClient _realtime;
+
+  @override
+  void initState() {
+    super.initState();
+    // Connexion temps réel ouverte tant qu'on est dans l'app connecté
+    _realtime = ref.read(realtimeProvider)..start();
+  }
+
+  @override
+  void dispose() {
+    _realtime.stop(); // déconnexion : on ferme la connexion
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {

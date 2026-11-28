@@ -5,20 +5,22 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../app/theme.dart';
 import '../../../core/api/api_exception.dart';
+import '../../auth/application/session_controller.dart';
+import '../application/realtime_providers.dart';
 import '../data/chat_api.dart';
 import '../domain/chat_models.dart';
 
 /// Une discussion (groupe de catégorie ou Administration ↔ staff).
 ///
-/// Les nouveaux messages arrivent par une vérification toutes les quelques secondes.
-/// Le vrai temps réel (WebSocket) et les notifications push viendront ensuite.
+/// Les nouveaux messages arrivent instantanément par la connexion temps réel (WebSocket).
+/// Une vérification toutes les 30 s reste en secours (connexion coupée, réseau instable).
 class ChatPage extends ConsumerStatefulWidget {
-  const ChatPage({super.key, required this.conversationId, required this.title, this.pollEvery = const Duration(seconds: 4)});
+  const ChatPage({super.key, required this.conversationId, required this.title, this.pollEvery = const Duration(seconds: 30)});
 
   final String conversationId;
   final String title;
 
-  /// null dans les tests (pas de vérification automatique).
+  /// Vérification de secours. null dans les tests (pas de vérification automatique).
   final Duration? pollEvery;
 
   @override
@@ -30,6 +32,7 @@ class _ChatPageState extends ConsumerState<ChatPage> {
   final _scroll = ScrollController();
   final List<ChatMessage> _messages = [];
   Timer? _timer;
+  StreamSubscription<Map<String, dynamic>>? _realtime;
   bool _loading = true;
   bool _sending = false;
   bool _canPost = true;
@@ -44,10 +47,12 @@ class _ChatPageState extends ConsumerState<ChatPage> {
     if (widget.pollEvery != null) {
       _timer = Timer.periodic(widget.pollEvery!, (_) => _fetchNew());
     }
+    _realtime = ref.read(realtimeProvider).events.listen(_onRealtimeEvent);
   }
 
   @override
   void dispose() {
+    _realtime?.cancel();
     _timer?.cancel();
     _input.dispose();
     _scroll.dispose();
@@ -91,6 +96,20 @@ class _ChatPageState extends ConsumerState<ChatPage> {
     } on ApiException {
       // Réseau momentanément indisponible : on réessaiera au prochain tour.
     }
+  }
+
+  /// Message poussé par le serveur : ajouté tout de suite s'il concerne cette discussion.
+  void _onRealtimeEvent(Map<String, dynamic> event) {
+    if (event['type'] != 'message.new' || event['conversation_id'] != widget.conversationId || !mounted) return;
+    final data = Map<String, dynamic>.from(event['message'] as Map);
+    final myId = ref.read(sessionProvider).user?.id;
+    final sender = data['sender'] as Map<String, dynamic>?;
+    data['is_mine'] = sender != null && sender['id'] == myId;
+    final message = ChatMessage.fromJson(data);
+    if (_messages.any((m) => m.id == message.id)) return;
+    setState(() => _messages.add(message));
+    _scrollToBottom();
+    _api.markRead(widget.conversationId).ignore();
   }
 
   Future<void> _send() async {

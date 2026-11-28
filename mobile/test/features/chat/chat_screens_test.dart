@@ -8,6 +8,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import 'package:emm/features/chat/application/realtime_providers.dart';
+
+import '../../helpers/fake_realtime.dart';
 import '../auth/screens_test.dart' show MemoryTokenStorage;
 
 /// Faux serveur de messagerie, en mémoire.
@@ -78,12 +81,42 @@ void main() {
     expect(find.text('Minimes U13 · 2026-27'), findsWidgets);
   });
 
+  testWidgets('un message poussé par le serveur apparaît tout de suite', (tester) async {
+    final realtime = FakeRealtimeClient();
+    await _pump(
+      tester,
+      const ChatPage(conversationId: 'c1', title: 'Administration · Karim Trabelsi', pollEvery: null),
+      [chatApiProvider.overrideWithValue(_FakeChatApi()), realtimeProvider.overrideWithValue(realtime)],
+    );
+    realtime.push({
+      'type': 'message.new',
+      'conversation_id': 'c1',
+      'message': {
+        'id': '99',
+        'kind': 'text',
+        'body': 'Réunion lundi 18h',
+        'is_important': false,
+        'created_at': '2026-11-28T10:10:00Z',
+        'sender': {'id': 'admin-1', 'name': 'Leila Haddad'},
+      },
+    });
+    // Un message d'une AUTRE conversation n'apparaît pas ici
+    realtime.push({
+      'type': 'message.new',
+      'conversation_id': 'autre',
+      'message': {'id': '100', 'kind': 'text', 'body': 'Ailleurs', 'created_at': '2026-11-28T10:11:00Z', 'sender': null},
+    });
+    await tester.pumpAndSettle();
+    expect(find.text('Réunion lundi 18h'), findsOneWidget);
+    expect(find.text('Ailleurs'), findsNothing);
+  });
+
   testWidgets('la discussion affiche les messages et envoie un nouveau message', (tester) async {
     final fake = _FakeChatApi();
     await _pump(
       tester,
       const ChatPage(conversationId: 'c1', title: 'Administration · Karim Trabelsi', pollEvery: null),
-      [chatApiProvider.overrideWithValue(fake)],
+      [chatApiProvider.overrideWithValue(fake), realtimeProvider.overrideWithValue(FakeRealtimeClient())],
     );
     expect(find.text('Bonjour Karim'), findsOneWidget);
     expect(find.text('Leila Haddad'), findsOneWidget);

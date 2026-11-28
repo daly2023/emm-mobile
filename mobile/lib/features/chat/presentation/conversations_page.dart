@@ -5,6 +5,7 @@ import '../../../app/theme.dart';
 import '../../../core/api/api_exception.dart';
 import '../../../core/widgets/emm_brand.dart';
 import '../../../core/widgets/emm_note.dart';
+import '../application/realtime_providers.dart';
 import '../data/chat_api.dart';
 import '../domain/chat_models.dart';
 import 'chat_page.dart';
@@ -15,6 +16,10 @@ class ConversationsPage extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    // Un nouveau message arrive en temps réel → la liste (non lus, dernier message) se met à jour
+    ref.listen(realtimeEventsProvider, (_, event) {
+      if (event.valueOrNull?['type'] == 'message.new') ref.invalidate(conversationsProvider);
+    });
     final conversations = ref.watch(conversationsProvider);
     return Scaffold(
       appBar: AppBar(title: const Text('Messages', style: TextStyle(fontWeight: FontWeight.w800, fontSize: 16))),
