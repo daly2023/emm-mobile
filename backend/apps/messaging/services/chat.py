@@ -106,6 +106,10 @@ def send(user, conversation: Conversation, body: str) -> Message:
         )
     message = Message.objects.create(conversation=conversation, sender=user, body=body[:4000])
     mark_read(user, conversation)
+
+    from ..realtime.broadcast import broadcast_message
+
+    broadcast_message(message)  # poussé instantanément aux personnes connectées
     return message
 
 

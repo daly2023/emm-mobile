@@ -15,6 +15,7 @@ psycopg[binary]>=3.2                # pilote PostgreSQL
 # Temps réel (chat) et tâches de fond
 channels>=4.2
 channels-redis
+daphne                              # serveur WebSocket (runserver gère le temps réel)
 celery>=5.5
 django-celery-beat
 redis
