@@ -6,6 +6,8 @@ import '../../../core/widgets/emm_brand.dart';
 import '../../../core/widgets/emm_note.dart';
 import '../../auth/application/session_controller.dart';
 import '../../auth/presentation/account_created_page.dart';
+import '../../groups/data/groups_api.dart';
+import '../../groups/presentation/my_groups_section.dart';
 
 /// Onglet Accueil du supporter. Le fil d'actualité (écran 04) viendra ici ;
 /// en attendant : salut, carte de membre, statut de joueur, ce qui arrive.
@@ -28,7 +30,11 @@ class HomePage extends ConsumerWidget {
 
     return Scaffold(
       body: RefreshIndicator(
-        onRefresh: () => ref.read(sessionProvider.notifier).refreshProfile(),
+        onRefresh: () async {
+          ref.invalidate(myInvitationsProvider);
+          ref.invalidate(groupsProvider);
+          await ref.read(sessionProvider.notifier).refreshProfile();
+        },
         child: EmmScreenBody(
           children: [
             Row(
@@ -67,6 +73,7 @@ class HomePage extends ConsumerWidget {
                 child: Text('Ajoute un e-mail ou un téléphone dans ton profil pour ne jamais perdre ton compte.'),
               ),
             ],
+            const MyGroupsSection(),
             const EmmSectionTitle('Bientôt dans l\'app'),
             const _SoonTile(icon: Icons.newspaper_rounded, title: 'Actualités & stories', subtitle: 'Le fil du club, les communiqués, les résultats'),
             const _SoonTile(icon: Icons.sports_score_rounded, title: 'Prochain match', subtitle: 'Compte à rebours, alertes de but, homme du match'),

@@ -54,15 +54,23 @@ class EmmButton extends StatelessWidget {
                       height: 22,
                       child: CircularProgressIndicator(strokeWidth: 2.5, color: textColor),
                     )
-                  : Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        if (icon != null) ...[icon!, const SizedBox(width: 10)],
-                        Text(
-                          label,
-                          style: TextStyle(color: textColor, fontWeight: FontWeight.w800, fontSize: 14.5),
-                        ),
-                      ],
+                  : Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 12),
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          if (icon != null) ...[icon!, const SizedBox(width: 10)],
+                          // Un texte long se réduit au lieu de déborder sur les petits écrans
+                          Flexible(
+                            child: Text(
+                              label,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: TextStyle(color: textColor, fontWeight: FontWeight.w800, fontSize: 14.5),
+                            ),
+                          ),
+                        ],
+                      ),
                     ),
             ),
           ),

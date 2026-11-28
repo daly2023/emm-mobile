@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/widgets/coming_soon.dart';
 import '../../account/presentation/account_page.dart';
 import '../../auth/application/session_controller.dart';
+import '../../groups/presentation/groups_page.dart';
 import '../../home/presentation/home_page.dart';
 import '../application/space_controller.dart';
 import '../domain/app_space.dart';
@@ -56,16 +57,7 @@ List<_TabEntry> _tabsFor(AppSpace space) => switch (space) {
               screenRef: 'écrans 21 à 24',
             ),
           ),
-          _TabEntry(
-            EmmTab(label: 'Groupes', icon: Icons.groups_rounded),
-            ComingSoonPage(
-              title: 'Mes groupes',
-              icon: Icons.groups_rounded,
-              description: 'Les groupes de ta catégorie. Ajoute un joueur avec son ID membre : il devient joueur.',
-              items: ['Ajout par ID membre (M-…)', 'Ajouter toute la catégorie', 'Message important avec accusés de lecture'],
-              screenRef: 'écran 21',
-            ),
-          ),
+          _TabEntry(EmmTab(label: 'Groupes', icon: Icons.groups_rounded), GroupsPage()),
           _TabEntry(
             EmmTab(label: 'Présences', icon: Icons.fact_check_outlined),
             ComingSoonPage(
