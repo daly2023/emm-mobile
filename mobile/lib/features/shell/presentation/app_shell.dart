@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/widgets/coming_soon.dart';
 import '../../account/presentation/account_page.dart';
 import '../../auth/application/session_controller.dart';
+import '../../chat/presentation/conversations_page.dart';
 import '../../groups/presentation/groups_page.dart';
 import '../../home/presentation/home_page.dart';
 import '../application/space_controller.dart';
@@ -47,16 +48,8 @@ List<_TabEntry> _tabsFor(AppSpace space) => switch (space) {
           _TabEntry(EmmTab(label: 'Profil', icon: Icons.person_rounded), AccountPage()),
         ],
       AppSpace.staff => const [
-          _TabEntry(
-            EmmTab(label: 'Accueil', icon: Icons.home_rounded),
-            ComingSoonPage(
-              title: 'Accueil staff',
-              icon: Icons.sports_rounded,
-              description: 'Ta semaine : séances, convocations, messages importants.',
-              items: ['Planning de la semaine', 'Messages non lus', 'Alertes d\'absences'],
-              screenRef: 'écrans 21 à 24',
-            ),
-          ),
+          // Messages : groupes de mes catégories + mon canal avec l'administration
+          _TabEntry(EmmTab(label: 'Messages', icon: Icons.forum_rounded), ConversationsPage()),
           _TabEntry(EmmTab(label: 'Groupes', icon: Icons.groups_rounded), GroupsPage()),
           _TabEntry(
             EmmTab(label: 'Présences', icon: Icons.fact_check_outlined),
@@ -71,15 +64,8 @@ List<_TabEntry> _tabsFor(AppSpace space) => switch (space) {
           _TabEntry(EmmTab(label: 'Profil', icon: Icons.person_rounded), AccountPage()),
         ],
       AppSpace.admin => const [
-          _TabEntry(
-            EmmTab(label: 'Tableau', icon: Icons.dashboard_outlined),
-            ComingSoonPage(
-              title: 'Tableau de bord',
-              icon: Icons.dashboard_outlined,
-              description: 'La vue d\'ensemble du club : comptes, demandes, saison en cours.',
-              screenRef: 'écran 25',
-            ),
-          ),
+          // Messages : un canal avec chaque membre du staff, créé automatiquement
+          _TabEntry(EmmTab(label: 'Messages', icon: Icons.forum_rounded), ConversationsPage()),
           _TabEntry(
             EmmTab(label: 'Comptes', icon: Icons.manage_accounts_outlined),
             ComingSoonPage(

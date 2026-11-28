@@ -3,6 +3,7 @@ import 'package:emm/features/account/presentation/account_page.dart';
 import 'package:emm/features/auth/application/session_controller.dart';
 import 'package:emm/features/auth/domain/capabilities.dart';
 import 'package:emm/features/auth/domain/user_profile.dart';
+import 'package:emm/features/chat/data/chat_api.dart';
 import 'package:emm/features/groups/data/groups_api.dart';
 import 'package:emm/features/shell/domain/app_space.dart';
 import 'package:emm/features/shell/presentation/app_shell.dart';
@@ -40,6 +41,7 @@ Future<void> _pumpShell(WidgetTester tester, Capabilities caps) async {
         devicesProvider.overrideWith((ref) async => []),
         groupsProvider.overrideWith((ref) async => []),
         myInvitationsProvider.overrideWith((ref) async => []),
+        conversationsProvider.overrideWith((ref) async => []),
       ],
       child: MaterialApp(theme: buildEmmTheme(googleFonts: false), home: const AppShell()),
     ),
@@ -92,6 +94,7 @@ void main() {
 
   testWidgets('un coach arrive sur l\'espace staff', (tester) async {
     await _pumpShell(tester, const Capabilities(roles: ['coach'], permissions: {'attendance.mark', 'chat.manage_group'}));
+    expect(find.text('Messages'), findsWidgets);
     expect(find.text('Groupes'), findsWidgets);
     expect(find.text('Présences'), findsWidgets);
   });

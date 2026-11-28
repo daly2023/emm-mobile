@@ -6,6 +6,7 @@ import '../../../core/api/api_exception.dart';
 import '../../../core/widgets/emm_brand.dart';
 import '../../../core/widgets/emm_button.dart';
 import '../../../core/widgets/emm_note.dart';
+import '../../chat/presentation/chat_page.dart';
 import '../data/groups_api.dart';
 import '../domain/group_models.dart';
 import 'add_member_page.dart';
@@ -136,12 +137,12 @@ class GroupDetailPage extends ConsumerWidget {
                           )
                         : null,
                   ),
-                const EmmSectionTitle('Messages'),
-                const EmmNote(
-                  icon: Icons.forum_outlined,
-                  child: Text(
-                    'Bientôt : les messages du groupe, avec les accusés de lecture et le « message important » '
-                    'pour les convocations.',
+                const EmmSectionTitle('Discussion'),
+                EmmButton(
+                  label: 'Ouvrir la discussion du groupe',
+                  icon: const Icon(Icons.forum_rounded, color: Colors.white, size: 20),
+                  onPressed: () => Navigator.of(context).push(
+                    MaterialPageRoute<void>(builder: (_) => ChatPage(conversationId: groupId, title: group.summary.title)),
                   ),
                 ),
               ],
