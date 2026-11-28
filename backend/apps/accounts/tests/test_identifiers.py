@@ -65,6 +65,17 @@ def test_email_and_phone_are_optional_and_unique(make_user):
         make_user("Hela", "Autre", email="hela@mail.tn")
 
 
+def test_duplicate_phone_written_differently_gives_a_clear_error(make_user):
+    # Le contrôle des formulaires (admin, plus tard l'API) nettoie le numéro AVANT de
+    # vérifier qu'il est libre : « +216 22 123 456 » = « 22 123 456 ».
+    make_user("Rania", "Kefi", phone="22 123 456")
+    other = make_user("Sonia", "Kefi")
+    other.phone = "+216 22 123 456"
+    with pytest.raises(ValidationError) as error:
+        other.full_clean()
+    assert "phone" in error.value.message_dict
+
+
 def test_password_is_stored_with_argon2(make_user):
     user = make_user()
     assert identify_hasher(user.password).algorithm == "argon2"

@@ -23,12 +23,13 @@ class SocialAccountInline(TabularInline):
 
 
 class EmmUserCreationForm(UserCreationForm):
-    """Création d'un compte depuis l'admin : vrai prénom, vrai nom et mot de passe.
+    """Création d'un compte depuis l'admin, comme l'inscription dans l'app : vrai prénom,
+    vrai nom, e-mail et téléphone facultatifs, mot de passe.
     L'identifiant de connexion et l'ID membre sont générés automatiquement."""
 
     class Meta(UserCreationForm.Meta):
         model = User
-        fields = ("first_name", "last_name")
+        fields = ("first_name", "last_name", "birth_date", "gender", "email", "phone")
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
@@ -71,7 +72,18 @@ class UserAdmin(BaseUserAdmin, ModelAdmin):
         ),
         ("Historique", {"fields": ("last_login", "created_at", "updated_at")}),
     )
-    add_fieldsets = ((None, {"fields": ("first_name", "last_name", "password1", "password2")}),)
+    add_fieldsets = (
+        ("Identité", {"fields": ("first_name", "last_name", "birth_date", "gender")}),
+        (
+            "Récupération du compte",
+            {
+                "description": "Facultatif, mais indispensable pour récupérer le compte "
+                "en cas de mot de passe oublié. Ajoute au moins l'un des deux.",
+                "fields": ("email", "phone"),
+            },
+        ),
+        ("Mot de passe", {"fields": ("password1", "password2")}),
+    )
 
     def get_inlines(self, request, obj=None):
         # Appareils et connexions Google / Apple : seulement pour un compte existant.

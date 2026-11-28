@@ -18,10 +18,18 @@ class RoleAdmin(ModelAdmin):
     inlines = [RolePermissionInline]
 
     def has_delete_permission(self, request, obj=None):
-        # Un rôle système ou utilisé ne se supprime pas : on le désactive.
+        # Un rôle système ou utilisé ne se supprime pas : on le désactive (case « actif »).
         if obj and (obj.is_system or obj.assignments.exists()):
             return False
         return super().has_delete_permission(request, obj)
+
+    def get_actions(self, request):
+        # Pas de suppression en masse depuis la liste : elle mélangerait rôles système et
+        # rôles libres, avec un message confus. Un rôle libre inutilisé se supprime depuis
+        # sa fiche.
+        actions = super().get_actions(request)
+        actions.pop("delete_selected", None)
+        return actions
 
 
 @admin.register(RoleChangeLog)
