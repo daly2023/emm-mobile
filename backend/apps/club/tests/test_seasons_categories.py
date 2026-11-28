@@ -3,29 +3,63 @@
 from datetime import date
 
 import pytest
+from django.core.exceptions import ValidationError
 from django.db import IntegrityError
 
 from apps.club.models import Category, Season
 
 
+def new_season(name, start, end, status=Season.Status.PREPARING):
+    return Season.objects.create(name=name, start_date=start, end_date=end, status=status)
+
+
 def test_only_one_current_season(season):
+    with pytest.raises(ValidationError, match="déjà une saison en cours"):
+        new_season("2027-28", date(2027, 7, 1), date(2028, 6, 30), Season.Status.CURRENT)
+
+
+def test_database_also_refuses_two_current_seasons(season):
+    # Même si quelqu'un contournait les contrôles, la base refuse elle-même.
+    other = Season(
+        name="2027-28",
+        start_date=date(2027, 7, 1),
+        end_date=date(2028, 6, 30),
+        status=Season.Status.CURRENT,
+    )
     with pytest.raises(IntegrityError):
-        Season.objects.create(
-            name="2027-28",
-            start_date=date(2027, 7, 1),
-            end_date=date(2028, 6, 30),
-            status=Season.Status.CURRENT,
-        )
+        super(Season, other).save()
 
 
 def test_next_season_can_be_prepared_while_current_runs(season):
-    Season.objects.create(name="2027-28", start_date=date(2027, 7, 1), end_date=date(2028, 6, 30))
+    new_season("2027-28", date(2027, 7, 1), date(2028, 6, 30))
     assert Season.get_current() == season
 
 
+def test_only_one_season_in_preparation(season):
+    new_season("2027-28", date(2027, 7, 1), date(2028, 6, 30))
+    with pytest.raises(ValidationError, match="déjà une saison en préparation"):
+        new_season("2028-29", date(2028, 7, 1), date(2029, 6, 30))
+
+
+def test_new_season_cannot_be_created_closed(season):
+    with pytest.raises(ValidationError, match="Clôturée"):
+        new_season("2025-26", date(2025, 7, 1), date(2026, 6, 30), Season.Status.CLOSED)
+
+
+def test_existing_season_can_be_closed(season):
+    season.status = Season.Status.CLOSED
+    season.save()
+    assert Season.get_current() is None
+
+
+def test_seasons_cannot_overlap(season):
+    with pytest.raises(ValidationError, match="chevauchent la saison 2026-27"):
+        new_season("2027-28", date(2027, 3, 1), date(2028, 2, 28))
+
+
 def test_season_must_end_after_it_starts(db):
-    with pytest.raises(IntegrityError):
-        Season.objects.create(name="X", start_date=date(2027, 7, 1), end_date=date(2027, 1, 1))
+    with pytest.raises(ValidationError, match="après le début"):
+        new_season("X", date(2027, 7, 1), date(2027, 1, 1))
 
 
 def test_category_is_suggested_from_birth_year(season, football, u11, u13, u15):
