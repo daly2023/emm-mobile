@@ -135,7 +135,7 @@ def plan_addition(group: Conversation, code: str) -> Plan:
 # --- Exécution ---------------------------------------------------------------------
 
 
-def _enroll(group: Conversation, player: Player, *, upgraded: bool, by) -> GroupPlayer:
+def enroll(group: Conversation, player: Player, *, upgraded: bool, by) -> GroupPlayer:
     """Ajoute le joueur et fait entrer dans le groupe le joueur (s'il a un compte)
     et ses parents approuvés."""
     membership = GroupPlayer.objects.create(
@@ -196,7 +196,7 @@ def add_by_code(group: Conversation, code: str, *, by) -> Plan:
         else:
             _register(plan.player, group, by)
 
-    _enroll(group, plan.player, upgraded=plan.outcome == Outcome.UPGRADE, by=by)
+    enroll(group, plan.player, upgraded=plan.outcome == Outcome.UPGRADE, by=by)
     return plan
 
 
@@ -213,7 +213,7 @@ def add_whole_category(group: Conversation, *, by) -> int:
     )
     count = 0
     for registration in registrations:
-        _enroll(group, registration.player, upgraded=False, by=by)
+        enroll(group, registration.player, upgraded=False, by=by)
         count += 1
     return count
 
@@ -282,7 +282,7 @@ def accept_invitation(invitation: GroupInvitation, user) -> Player:
     player = accept_request(
         request, category=group.category, decided_by=invitation.invited_by, via="coach_group"
     )
-    _enroll(group, player, upgraded=False, by=invitation.invited_by)
+    enroll(group, player, upgraded=False, by=invitation.invited_by)
     invitation.status = GroupInvitation.Status.ACCEPTED
     invitation.decided_at = timezone.now()
     invitation.save(update_fields=["status", "decided_at", "updated_at"])
