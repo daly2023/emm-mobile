@@ -1,12 +1,5 @@
-"""Saison : en préparation → en cours → clôturée (lecture seule).
+"""Saison : en préparation → en cours → clôturée (lecture seule). Une seule saison en cours."""
 
-Règles :
-- une seule saison « en cours » et une seule « en préparation » à la fois ;
-- une nouvelle saison ne peut pas naître « clôturée » : on clôture une saison qui a existé ;
-- les saisons ne se chevauchent pas (la suivante commence après la fin de la précédente).
-"""
-
-from django.core.exceptions import ValidationError
 from django.db import models
 from django.db.models import F, Q
 
@@ -31,12 +24,9 @@ class Season(TimeStampedModel):
         verbose_name_plural = "saisons"
         ordering = ["-start_date"]
         constraints = [
-            # La base refuse elle-même deux saisons « en cours » ou « en préparation ».
+            # La base refuse elle-même deux saisons « en cours » en même temps.
             models.UniqueConstraint(
                 fields=["status"], condition=Q(status="current"), name="one_current_season"
-            ),
-            models.UniqueConstraint(
-                fields=["status"], condition=Q(status="preparing"), name="one_preparing_season"
             ),
             models.CheckConstraint(
                 condition=Q(end_date__gt=F("start_date")), name="season_end_after_start"
@@ -53,34 +43,3 @@ class Season(TimeStampedModel):
     @property
     def is_read_only(self) -> bool:
         return self.status == self.Status.CLOSED
-
-    def clean(self) -> None:
-        super().clean()
-        is_new = self._state.adding
-
-        if is_new and self.status == self.Status.CLOSED:
-            raise ValidationError(
-                {"status": "Une nouvelle saison ne peut pas être créée « Clôturée »."}
-            )
-
-        others = Season.objects.exclude(pk=self.pk)
-        if self.status == self.Status.CURRENT and others.filter(status=self.status).exists():
-            raise ValidationError({"status": "Il y a déjà une saison en cours."})
-        if self.status == self.Status.PREPARING and others.filter(status=self.status).exists():
-            raise ValidationError({"status": "Il y a déjà une saison en préparation."})
-
-        if self.start_date and self.end_date:
-            if self.end_date <= self.start_date:
-                raise ValidationError({"end_date": "La fin doit être après le début."})
-            overlapping = others.filter(
-                start_date__lte=self.end_date, end_date__gte=self.start_date
-            ).first()
-            if overlapping:
-                raise ValidationError(
-                    f"Ces dates chevauchent la saison {overlapping} "
-                    f"({overlapping.start_date:%d/%m/%Y} – {overlapping.end_date:%d/%m/%Y})."
-                )
-
-    def save(self, *args, **kwargs):
-        self.clean()  # les règles s'appliquent toujours, pas seulement dans l'admin
-        super().save(*args, **kwargs)
