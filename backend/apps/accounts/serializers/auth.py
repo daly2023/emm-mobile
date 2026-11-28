@@ -103,6 +103,20 @@ class LoginSerializer(serializers.Serializer):
     device = DeviceInfoSerializer()
 
 
+class ForgotPasswordSerializer(serializers.Serializer):
+    identifier = serializers.CharField(help_text="Identifiant, téléphone ou e-mail.")
+
+
+class ResetPasswordSerializer(serializers.Serializer):
+    identifier = serializers.CharField()
+    code = serializers.CharField(max_length=12, help_text="Code à 6 chiffres reçu par e-mail.")
+    new_password = serializers.CharField(style={"input_type": "password"})
+
+
+class MessageSerializer(serializers.Serializer):
+    detail = serializers.CharField()
+
+
 class RefreshSerializer(serializers.Serializer):
     refresh = serializers.CharField()
 

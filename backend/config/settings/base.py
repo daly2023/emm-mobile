@@ -123,6 +123,7 @@ REST_FRAMEWORK = {
     "DEFAULT_THROTTLE_RATES": {
         "auth_login": "10/min",
         "auth_register": "5/min",
+        "auth_password": "5/min",
     },
 }
 
@@ -141,6 +142,12 @@ SIMPLE_JWT = {
     "USER_ID_FIELD": "id",
     "USER_ID_CLAIM": "user_id",
 }
+
+# --- E-mails (codes de vérification, mot de passe oublié) --------------------
+# Développement : les e-mails s'affichent dans le terminal du serveur.
+# Production : un fournisseur d'envoi (Brevo) sera branché ici.
+EMAIL_BACKEND = env("EMAIL_BACKEND", default="django.core.mail.backends.console.EmailBackend")
+DEFAULT_FROM_EMAIL = env("DEFAULT_FROM_EMAIL", default="EMM Mobile <noreply@localhost>")
 
 # --- Connexion ---------------------------------------------------------------
 LOGIN_MAX_FAILURES = 5  # échecs avant blocage temporaire

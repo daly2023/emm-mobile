@@ -22,12 +22,17 @@ def normalize_identifier(identifier: str) -> str:
     return (identifier or "").strip().lower()
 
 
-def find_user(identifier: str) -> User | None:
+def find_user(identifier: str, *, allow_unverified_email: bool = False) -> User | None:
+    """Retrouve un compte. Pour se connecter, l'e-mail doit être vérifié ; pour récupérer
+    son compte, un e-mail non vérifié suffit (le code envoyé prouve qu'on le reçoit)."""
     identifier = normalize_identifier(identifier)
     if not identifier:
         return None
     if "@" in identifier:
-        return User.objects.filter(email=identifier, is_email_verified=True).first()
+        users = User.objects.filter(email=identifier)
+        if not allow_unverified_email:
+            users = users.filter(is_email_verified=True)
+        return users.first()
     if any(char.isdigit() for char in identifier) and "." not in identifier:
         try:
             phone = normalize_phone(identifier)

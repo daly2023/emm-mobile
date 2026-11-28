@@ -8,6 +8,7 @@ import '../../../core/widgets/emm_button.dart';
 import '../../../core/widgets/emm_field.dart';
 import '../../../core/widgets/emm_note.dart';
 import '../application/session_controller.dart';
+import 'forgot_password_page.dart';
 import 'register_page.dart';
 
 /// Écran 32 · Connexion : identifiant, téléphone ou e-mail vérifié + mot de passe.
@@ -89,8 +90,10 @@ class _LoginPageState extends ConsumerState<LoginPage> {
               Align(
                 alignment: Alignment.centerRight,
                 child: TextButton(
-                  onPressed: () => ScaffoldMessenger.of(context).showSnackBar(
-                    const SnackBar(content: Text('Mot de passe oublié : bientôt disponible (par e-mail ou au club).')),
+                  onPressed: () => Navigator.of(context).push(
+                    MaterialPageRoute<void>(
+                      builder: (_) => ForgotPasswordPage(initialIdentifier: _identifier.text.trim()),
+                    ),
                   ),
                   child: const Text('Mot de passe oublié ?', style: TextStyle(color: EmmColors.cyan500, fontWeight: FontWeight.w700)),
                 ),

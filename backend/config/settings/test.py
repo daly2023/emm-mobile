@@ -9,5 +9,9 @@ ALLOWED_HOSTS = ["testserver"]
 # Les tests enchaînent beaucoup d'inscriptions et de connexions : limites relevées.
 REST_FRAMEWORK = {
     **REST_FRAMEWORK,  # noqa: F405
-    "DEFAULT_THROTTLE_RATES": {"auth_login": "1000/min", "auth_register": "1000/min"},
+    "DEFAULT_THROTTLE_RATES": {
+        "auth_login": "1000/min",
+        "auth_register": "1000/min",
+        "auth_password": "1000/min",
+    },
 }

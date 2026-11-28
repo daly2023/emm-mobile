@@ -61,6 +61,28 @@ class AuthApi {
         await _dio.post<void>('/api/v1/me/devices/$deviceId/revoke/');
       });
 
+  /// Mot de passe oublié : demande un code par e-mail. Renvoie le message du serveur
+  /// (toujours le même, que le compte existe ou non).
+  Future<String> forgotPassword(String identifier) => _call(() async {
+        final response = await _dio.post<Map<String, dynamic>>(
+          '/api/v1/auth/password/forgot/',
+          data: {'identifier': identifier.trim()},
+          options: ApiClient.public,
+        );
+        return response.data!['detail'] as String;
+      });
+
+  /// Nouveau mot de passe avec le code reçu. Tous les appareils sont déconnectés.
+  Future<String> resetPassword({required String identifier, required String code, required String newPassword}) =>
+      _call(() async {
+        final response = await _dio.post<Map<String, dynamic>>(
+          '/api/v1/auth/password/reset/',
+          data: {'identifier': identifier.trim(), 'code': code.trim(), 'new_password': newPassword},
+          options: ApiClient.public,
+        );
+        return response.data!['detail'] as String;
+      });
+
   Future<void> logout(String refresh) => _call(() async {
         await _dio.post<void>('/api/v1/auth/logout/', data: {'refresh': refresh}, options: ApiClient.public);
       });
