@@ -166,14 +166,14 @@ emm-mobile/
 
 | Modèle | Champs principaux | Remarques |
 |---|---|---|
-| **User** | **username** (unique, identifiant de connexion **généré automatiquement** à partir du prénom et du nom, §6.1), password (vide si connexion Google / Apple uniquement), email (facultatif, unique), phone (facultatif, unique), is_email_verified, is_phone_verified, first_name, last_name, birth_date, language (`fr` / `ar-TN`), gender (pour l'affichage Makarimiste / Makarimista), **member_code** (`M-48213`, unique), status (`active`, `suspended`, `deleted`) | `AbstractBaseUser` personnalisé, présent **dès la première migration**. **Uniquement l'identité**, aucun rôle ici |
+| **User** | **username** (unique, identifiant de connexion **généré automatiquement** à partir du prénom et du nom, §6.1), password (vide si connexion Google / Apple uniquement), email (facultatif, unique), phone (facultatif, unique), is_email_verified, is_phone_verified, first_name, last_name, birth_date, language (`fr` / `ar-TN`), gender (pour l'affichage Makarimiste / Makarimista), **member_code** (`M-482137`, unique), status (`active`, `suspended`, `deleted`) | `AbstractBaseUser` personnalisé, présent **dès la première migration**. **Uniquement l'identité**, aucun rôle ici |
 | **SocialAccount** | user, provider (`google`, `apple`), provider_uid, email_from_provider | Connexion « Continuer avec Google / Apple » |
 | **VerificationCode** | user, channel (`email`, `sms`), purpose (`verify`, `login_2fa`, `password_reset`), code_hash, expires_at, attempts, used_at | Code à 6 chiffres, valable 10 min, 5 essais au maximum |
 | **RecoveryCode** | user, code_hash, created_by (admin), expires_at, used_at | Code à usage unique donné **au club, en personne** (§6.1.2) |
 | **Device** | user, name, platform, app_version, push_token, last_seen_at, last_ip, refresh_jti, revoked_at | Liste des appareils et déconnexion à distance |
 | **LoginAttempt** | identifier, ip, success, at | Blocage après 3 échecs |
 
-**Code membre `M-48213` :** un code court, facile à dicter, affiché dans le profil de chaque compte (avec un QR à montrer au coach). C'est lui que le joueur donne à son coach. Il est tiré au hasard (pas de numéro qui se suit, pour qu'on ne puisse pas deviner les codes des autres), sans les caractères qui se confondent.
+**Code membre `M-482137` :** un code court, facile à dicter, affiché dans le profil de chaque compte (avec un QR à montrer au coach). C'est lui que le joueur donne à son coach. C'est « M- » suivi de **6 chiffres** tirés au hasard : facile à dicter au téléphone, et pas de numéro qui se suit, pour qu'on ne puisse pas deviner les codes des autres.
 
 **Plus d'invitation par e-mail :** le staff a déjà un compte supporter. L'admin lui attribue simplement un rôle (§6.4).
 
@@ -711,7 +711,7 @@ Téléphone                  (facultatif)
 
 **Identifiant de connexion généré automatiquement :**
 - Formé à partir du prénom et du nom, en lettres latines minuscules : `ahmed.benali`. S'il est déjà pris : `ahmed.benali2`, `ahmed.benali3`…
-- Un nom écrit en lettres arabes est translittéré (`أحمد بن علي` → `ahmed.benali`).
+- Un nom écrit en lettres arabes est converti en lettres latines, de façon **approximative** puisque les voyelles courtes ne s'écrivent pas en arabe (`أحمد بن علي` → `ahmd.bnali`). L'identifiant reste affiché dans le profil.
 - À la fin de l'inscription, un écran l'affiche en grand : « Ton identifiant de connexion : **ahmed.benali** ». Il est aussi visible à tout moment dans le profil.
 - On peut aussi se connecter avec son e-mail ou son téléphone s'ils sont renseignés. Avec l'empreinte ou Face ID, on a rarement besoin de le retaper.
 
@@ -720,7 +720,7 @@ Téléphone                  (facultatif)
 | | Exemple | Sert à | Où le trouver |
 |---|---|---|---|
 | Identifiant de connexion | `ahmed.benali` | Se connecter | Écran de fin d'inscription, profil |
-| ID membre | `M-48213` | **Le donner au coach** | Profil (« Mon ID »), avec un QR à scanner |
+| ID membre | `M-482137` | **Le donner au coach** | Profil (« Mon ID »), avec un QR à scanner |
 
 - Le compte est **actif tout de suite**, sans attendre de code.
 - Si un e-mail est donné, un code de vérification lui est envoyé (gratuit). Le compte fonctionne même si on ne le vérifie pas tout de suite.
@@ -1079,7 +1079,7 @@ mobile/lib/
 | Moi | `GET me/` · `PATCH me/` · `GET me/capabilities/` · `GET me/devices/` · `DELETE me/devices/{id}/` · `DELETE me/` (suppression du compte) · `GET/PATCH me/notification-preferences/` |
 | Admin comptes | `GET admin/users/?code=` · `POST admin/users/{id}/suspend/` · `GET/POST/PATCH admin/assignments/` (attribuer ou retirer un rôle) · `GET admin/player-requests/?status=pending` · `POST admin/player-requests/{id}/accept/` · `…/reject/` · `GET admin/player-exits/` · `POST admin/player-exits/{id}/confirm/` · `…/restore/` |
 | Club | `GET seasons/` · `sections/` · `categories/` · assistant : `POST admin/seasons/` · `GET admin/seasons/{id}/rollover/preview/` · `POST admin/seasons/{id}/rollover/` · `POST admin/seasons/{id}/activate/` |
-| Joueurs | `GET players/` (filtré par périmètre) · `GET players/{player_id}/` · `POST player-requests/` (pour soi ou pour un enfant) · `GET me/player-requests/` · `GET me/children/` · `GET members/lookup/?code=M-48213` (nom + photo avant l'ajout) |
+| Joueurs | `GET players/` (filtré par périmètre) · `GET players/{player_id}/` · `POST player-requests/` (pour soi ou pour un enfant) · `GET me/player-requests/` · `GET me/children/` · `GET members/lookup/?code=M-482137` (nom + photo avant l'ajout) |
 | Entraînement | `GET/POST sessions/?week=` · `GET/PUT sessions/{id}/attendance/` (envoi de toute la feuille) · `POST absence-notices/` · `GET/POST evaluations/` |
 | Messagerie | `GET conversations/` · `POST conversations/` (groupe ou privé) · `POST conversations/{id}/members/` (ajout par code, ou `{"whole_category": true}`) · `DELETE conversations/{id}/members/{user}/` · `GET conversations/{id}/messages/` · `POST …/messages/` (avec `is_important`) · `POST …/read/` · `GET messages/{id}/reads/` (qui a vu) · `POST messages/{id}/remind/` (relancer) · `POST messages/{id}/report/` · `POST conversations/{id}/screenshot/` · WS `ws/chat/` |
 | Contenus | `GET posts/` · `POST posts/` · `GET stories/` · `POST stories/` · `POST stories/{id}/moderate/` · `GET partners/` · `GET memoire/` |
