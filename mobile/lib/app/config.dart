@@ -19,13 +19,19 @@ class AppConfig {
   }
 
   /// Type d'appareil envoyé au serveur (liste « Mes appareils »).
-  static String get platform {
-    if (kIsWeb) return 'web';
-    return defaultTargetPlatform == TargetPlatform.iOS ? 'ios' : 'android';
-  }
+  /// Navigateur et PC (tests) sont rangés dans « web ».
+  static String get platform => switch (defaultTargetPlatform) {
+        _ when kIsWeb => 'web',
+        TargetPlatform.iOS => 'ios',
+        TargetPlatform.android => 'android',
+        _ => 'web',
+      };
 
-  static String get deviceName {
-    if (kIsWeb) return 'Navigateur';
-    return defaultTargetPlatform == TargetPlatform.iOS ? 'iPhone' : 'Android';
-  }
+  static String get deviceName => switch (defaultTargetPlatform) {
+        _ when kIsWeb => 'Navigateur',
+        TargetPlatform.iOS => 'iPhone',
+        TargetPlatform.android => 'Android',
+        TargetPlatform.windows => 'Windows',
+        _ => 'Ordinateur',
+      };
 }
