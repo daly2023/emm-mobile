@@ -9,8 +9,8 @@ Toute l'architecture est décrite dans [docs/ARCHITECTURE.md](docs/ARCHITECTURE.
 | Dossier | Contenu | État |
 |---|---|---|
 | `docs/` | Document d'architecture | v1.3, à valider |
-| `backend/` | Back-end Django | **Lot 1 fait** : modèles de base, admin, tests |
-| `mobile/` | Application Flutter (`tn.makaremmahdia1937.emm`) | Projet créé, non modifié |
+| `backend/` | Back-end Django | Lot 1 (modèles, admin) + **API d'authentification** · documentation sur `/api/docs/` |
+| `mobile/` | Application Flutter (`tn.makaremmahdia1937.emm`) | **Écrans d'authentification** branchés sur l'API · voir [mobile/README.md](mobile/README.md) |
 | `infra/` | Docker Compose de développement (PostgreSQL, Redis) | Développement seulement |
 | `avant-projet/` | Phase précédente : maquette, vidéos, offre, communiqués | **Pas sur Git** (privé, ~1 Go) |
 
