@@ -40,6 +40,7 @@ INSTALLED_APPS = [
     "apps.members",
     "apps.media",
     "apps.messaging",
+    "apps.training",
 ]
 
 MIDDLEWARE = [
