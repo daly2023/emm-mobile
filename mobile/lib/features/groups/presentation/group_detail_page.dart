@@ -6,13 +6,16 @@ import '../../../core/api/api_exception.dart';
 import '../../../core/widgets/emm_brand.dart';
 import '../../../core/widgets/emm_button.dart';
 import '../../../core/widgets/emm_note.dart';
+import '../../attendance/data/attendance_api.dart';
+import '../../attendance/presentation/family_schedule_section.dart';
 import '../../chat/presentation/chat_page.dart';
 import '../data/groups_api.dart';
 import '../domain/group_models.dart';
 import 'add_member_page.dart';
 
 /// Détail d'un groupe : ses joueurs. Le coach ajoute, retire, ajoute toute la catégorie.
-/// Un joueur ou un parent voit la liste sans pouvoir la modifier.
+/// Un joueur ou un parent voit la liste sans pouvoir la modifier, ainsi que les prochaines
+/// séances et ses présences (ou celles de son enfant).
 class GroupDetailPage extends ConsumerWidget {
   const GroupDetailPage({super.key, required this.groupId});
 
@@ -69,7 +72,10 @@ class GroupDetailPage extends ConsumerWidget {
     return Scaffold(
       appBar: AppBar(title: Text(detail.valueOrNull?.summary.title ?? 'Groupe', style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 16))),
       body: RefreshIndicator(
-        onRefresh: () => ref.refresh(groupDetailProvider(groupId).future),
+        onRefresh: () {
+          ref.invalidate(familyViewProvider(groupId));
+          return ref.refresh(groupDetailProvider(groupId).future);
+        },
         child: detail.when(
           loading: () => const Center(child: CircularProgressIndicator(color: EmmColors.gold500)),
           error: (e, _) => EmmScreenBody(children: [EmmErrorBanner(e is ApiException ? e.message : 'Impossible de charger le groupe.')]),
@@ -100,6 +106,7 @@ class GroupDetailPage extends ConsumerWidget {
                     onPressed: () => _addWholeCategory(context, ref),
                   ),
                 ],
+                if (!manage) FamilyScheduleSection(groupId: groupId),
                 if (group.pendingInvitations.isNotEmpty) ...[
                   const EmmSectionTitle('Propositions en attente'),
                   for (final invitation in group.pendingInvitations)

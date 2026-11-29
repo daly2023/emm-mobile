@@ -50,6 +50,12 @@ class AttendanceApi {
         return r.data!['saved'] as int;
       });
 
+  /// Joueur ou parent : prochaines séances du groupe et présences de mes joueurs.
+  Future<FamilyView> familyView(String groupId) => _call(() async {
+        final r = await _dio.get<Map<String, dynamic>>('/api/v1/groups/$groupId/my-attendance/');
+        return FamilyView.fromJson(r.data!);
+      });
+
   Future<void> delete(String id) => _call(() => _dio.delete<void>('/api/v1/sessions/$id/'));
 
   Future<T> _call<T>(Future<T> Function() request) async {
@@ -71,3 +77,6 @@ final pastSessionsProvider =
 
 final sessionDetailProvider =
     FutureProvider.autoDispose.family<SessionDetail, String>((ref, id) => ref.read(attendanceApiProvider).detail(id));
+
+final familyViewProvider =
+    FutureProvider.autoDispose.family<FamilyView, String>((ref, groupId) => ref.read(attendanceApiProvider).familyView(groupId));

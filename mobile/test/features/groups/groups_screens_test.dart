@@ -1,4 +1,6 @@
 import 'package:emm/app/theme.dart';
+import 'package:emm/features/attendance/data/attendance_api.dart';
+import 'package:emm/features/attendance/domain/attendance_models.dart';
 import 'package:emm/features/auth/application/session_controller.dart';
 import 'package:emm/features/groups/data/groups_api.dart';
 import 'package:emm/features/groups/domain/group_models.dart';
@@ -80,11 +82,61 @@ void main() {
     expect(find.byTooltip('Retirer du groupe'), findsNWidgets(2));
   });
 
-  testWidgets('détail : un joueur voit la liste sans pouvoir la modifier', (tester) async {
+  testWidgets('détail : un joueur voit la liste sans pouvoir la modifier, les séances et ses présences', (tester) async {
     final detail = GroupDetail(summary: _group(manage: false, role: 'player'), players: const [], pendingInvitations: const []);
-    await _pump(tester, const GroupDetailPage(groupId: 'g1'), overrides: [groupDetailProvider.overrideWith((ref, id) async => detail)]);
+    final now = DateTime.now();
+    final family = FamilyView(
+      upcoming: [FamilySession(id: 's1', type: 'match', startsAt: now.add(const Duration(days: 1)), location: 'Stade Mahdia')],
+      players: [
+        PlayerAttendance(
+          playerId: 'EMM-FB-0001',
+          firstName: 'Ali',
+          lastName: 'Test',
+          isMe: true,
+          counts: const {'P': 2, 'R': 0, 'M': 1, 'A': 3},
+          unjustifiedAbsences: 3,
+          alert: true,
+          history: [
+            FamilyMark(sessionId: 's0', type: 'training', startsAt: now.subtract(const Duration(days: 1)), status: PresenceStatus.sick, justified: true),
+          ],
+        ),
+      ],
+    );
+    await _pump(tester, const GroupDetailPage(groupId: 'g1'), overrides: [
+      groupDetailProvider.overrideWith((ref, id) async => detail),
+      familyViewProvider.overrideWith((ref, id) async => family),
+    ]);
     expect(find.text('Ajouter par ID membre'), findsNothing);
     expect(find.byTooltip('Retirer du groupe'), findsNothing);
+    expect(find.text('Prochaines séances'), findsOneWidget);
+    expect(find.text('Match · Demain'), findsOneWidget);
+    expect(find.text('Mes présences'), findsOneWidget);
+    expect(find.text('Entraînement · Hier'), findsOneWidget);
+    expect(find.text('Malade · justifié'), findsOneWidget);
+    expect(find.textContaining('3 absences non justifiées'), findsOneWidget);
+  });
+
+  testWidgets('détail : un parent voit les présences de son enfant', (tester) async {
+    final detail = GroupDetail(summary: _group(manage: false, role: 'parent'), players: const [], pendingInvitations: const []);
+    const family = FamilyView(upcoming: [], players: [
+      PlayerAttendance(
+        playerId: 'EMM-FB-0002',
+        firstName: 'Sami',
+        lastName: 'Test',
+        isMe: false,
+        counts: {'P': 0, 'R': 0, 'M': 0, 'A': 0},
+        unjustifiedAbsences: 0,
+        alert: false,
+        history: [],
+      ),
+    ]);
+    await _pump(tester, const GroupDetailPage(groupId: 'g1'), overrides: [
+      groupDetailProvider.overrideWith((ref, id) async => detail),
+      familyViewProvider.overrideWith((ref, id) async => family),
+    ]);
+    expect(find.text('Aucune séance prévue pour le moment.'), findsOneWidget);
+    expect(find.text('Présences de Sami'), findsOneWidget);
+    expect(find.text("Aucune présence notée pour l'instant."), findsOneWidget);
   });
 
   testWidgets('ajout par ID : l\'aperçu montre le nom et ce qui va se passer avant de confirmer', (tester) async {
