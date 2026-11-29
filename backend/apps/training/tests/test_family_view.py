@@ -31,11 +31,11 @@ def family(make_user, group, coach, season, u13):
     return {"ali_user": ali_user, "ali": ali, "mother": mother, "sami": sami, "rami": rami}
 
 
-def _session(group, coach, *, days):
+def _session(group, coach, *, days=0, hours=0):
     return Session.objects.create(
         group=group,
         season=group.season,
-        starts_at=timezone.now() + timedelta(days=days),
+        starts_at=timezone.now() + timedelta(days=days, hours=hours),
         location="Stade",
         created_by=coach,
     )
@@ -98,3 +98,12 @@ def test_coach_gets_sessions_but_no_family_players(group, coach, family):
     _session(group, coach, days=1)
     data = client_for(coach).get(_url(group)).json()
     assert len(data["upcoming"]) == 1 and data["players"] == []
+
+
+def test_finished_sessions_of_today_are_not_upcoming(group, coach, family):
+    """Une séance terminée (même aujourd'hui) n'est plus « prochaine » ; une séance en cours oui."""
+    _session(group, coach, hours=-3)  # finie il y a 1 h 30
+    in_progress = _session(group, coach, hours=-1)  # finit dans 30 min
+    later = _session(group, coach, hours=2)
+    data = client_for(family["ali_user"]).get(_url(group)).json()
+    assert [s["id"] for s in data["upcoming"]] == [str(in_progress.pk), str(later.pk)]

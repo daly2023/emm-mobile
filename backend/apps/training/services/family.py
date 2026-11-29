@@ -5,12 +5,14 @@ Une famille ne voit jamais les présences des autres joueurs, ni les notes du co
 
 from dataclasses import dataclass, field
 
+from django.db.models import Q
 from django.utils import timezone
 
 from apps.members.models import Player
 from apps.messaging.models import Participant
 
 from ..models import Attendance
+from ..models.session import DEFAULT_DURATION
 from .attendance import ALERT_UNJUSTIFIED_ABSENCES, unjustified_absences
 
 UPCOMING_LIMIT = 10
@@ -54,9 +56,13 @@ def my_players(group, user) -> list[tuple[Player, str]]:
 
 
 def upcoming_sessions(group):
-    """Prochaines séances, y compris celles du jour déjà commencées."""
-    start_of_day = timezone.localtime().replace(hour=0, minute=0, second=0, microsecond=0)
-    return group.sessions.filter(starts_at__gte=start_of_day).order_by("starts_at")[:UPCOMING_LIMIT]
+    """Prochaines séances : celles qui ne sont pas encore terminées (une séance en cours
+    reste affichée jusqu'à sa fin)."""
+    now = timezone.now()
+    not_finished = Q(ends_at__gt=now) | Q(
+        ends_at__isnull=True, starts_at__gt=now - DEFAULT_DURATION
+    )
+    return group.sessions.filter(not_finished).order_by("starts_at")[:UPCOMING_LIMIT]
 
 
 def player_attendance(group, player: Player, relation: str) -> PlayerAttendance:
