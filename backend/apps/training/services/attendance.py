@@ -32,6 +32,9 @@ class RosterLine:
 def create_session(group, *, by, **fields) -> Session:
     if group.is_read_only:
         raise ApiError("read_only", "Ce groupe est archivé (saison clôturée).")
+    other = Session.overlapping(group, fields["starts_at"], fields.get("ends_at"))
+    if other:
+        raise ApiError("overlap", other.overlap_message())
     return Session.objects.create(group=group, season=group.season, created_by=by, **fields)
 
 

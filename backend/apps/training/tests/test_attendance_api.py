@@ -186,3 +186,43 @@ def test_end_must_be_after_start(coach, group):
         ends_at=(start - timedelta(hours=1)).isoformat(),
     )
     assert response.status_code == 400 and "ends_at" in response.json()["fields"]
+
+
+def test_sessions_of_a_group_cannot_overlap(coach, group):
+    """Une seule séance à la fois : la suivante commence au plus tôt à la fin de la précédente."""
+    api = client_for(coach)
+    start = (timezone.now() + timedelta(days=1)).replace(hour=10, minute=0, second=0, microsecond=0)
+    end = start + timedelta(minutes=90)
+    assert (
+        _create(api, group, starts_at=start.isoformat(), ends_at=end.isoformat()).status_code == 201
+    )
+
+    same_time = _create(api, group, starts_at=start.isoformat(), ends_at=end.isoformat())
+    assert same_time.status_code == 400
+    assert same_time.json()["code"] == "overlap"
+    assert "à partir de" in same_time.json()["message"]
+
+    inside = start + timedelta(minutes=30)
+    assert _create(api, group, starts_at=inside.isoformat()).status_code == 400
+    before = start - timedelta(minutes=60)  # 09:00 → 10:30 sans fin donnée (90 min par défaut)
+    assert _create(api, group, starts_at=before.isoformat()).status_code == 400
+
+    # Juste à la fin de la précédente : accepté
+    assert _create(api, group, starts_at=end.isoformat()).status_code == 201
+    assert Session.objects.count() == 2
+
+
+def test_other_groups_can_have_sessions_at_the_same_time(coach, group, u13):
+    from apps.messaging.services.groups import create_group
+
+    other = create_group(coach, category=u13, title="Minimes U13 B")
+    api = client_for(coach)
+    start = (timezone.now() + timedelta(days=1)).isoformat()
+    assert _create(api, group, starts_at=start).status_code == 201
+    assert _create(api, other, starts_at=start).status_code == 201
+
+
+def test_default_duration_is_90_minutes(coach, group):
+    response = _create(client_for(coach), group)
+    session = Session.objects.get(pk=response.json()["id"])
+    assert session.ends_at - session.starts_at == timedelta(minutes=90)

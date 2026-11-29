@@ -4,11 +4,16 @@ Le groupe de chat sert aussi de groupe d'entraînement (§4.5) : la feuille d'ap
 les joueurs du groupe, surclassés compris.
 """
 
+from datetime import timedelta
+
 from django.conf import settings
 from django.core.exceptions import ValidationError
 from django.db import models
+from django.utils import timezone
 
 from apps.common.models import TimeStampedModel
+
+DEFAULT_DURATION = timedelta(minutes=90)
 
 
 class Session(TimeStampedModel):
@@ -51,8 +56,42 @@ class Session(TimeStampedModel):
             raise ValidationError("Une séance concerne un groupe de catégorie.")
         if self.group_id and not self.season_id:
             self.season_id = self.group.season_id
+        if self.starts_at and not self.ends_at:
+            self.ends_at = self.starts_at + DEFAULT_DURATION
         if self.ends_at and self.starts_at and self.ends_at <= self.starts_at:
             raise ValidationError({"ends_at": "La fin doit être après le début."})
+        if self.group_id and self.starts_at:
+            other = self.overlapping(self.group, self.starts_at, self.ends_at, exclude=self.pk)
+            if other:
+                raise ValidationError(other.overlap_message())
+
+    @property
+    def effective_end(self):
+        return self.ends_at or self.starts_at + DEFAULT_DURATION
+
+    @classmethod
+    def overlapping(cls, group, starts_at, ends_at, *, exclude=None) -> "Session | None":
+        """Une séance du même groupe qui chevauche ce créneau : il n'y a qu'une séance à la fois.
+        Une séance peut commencer exactement à l'heure où la précédente se termine."""
+        ends_at = ends_at or starts_at + DEFAULT_DURATION
+        candidates = cls.objects.filter(
+            group=group,
+            starts_at__lt=ends_at,
+            starts_at__gt=starts_at - timedelta(days=1),
+        ).exclude(pk=exclude)
+        for session in candidates.order_by("starts_at"):
+            if session.effective_end > starts_at:
+                return session
+        return None
+
+    def overlap_message(self) -> str:
+        start = timezone.localtime(self.starts_at)
+        end = timezone.localtime(self.effective_end)
+        return (
+            f"Une séance est déjà prévue le {start:%d/%m} de {start:%H:%M} à {end:%H:%M} "
+            f"({self.get_type_display().lower()}). La suivante peut commencer "
+            f"à partir de {end:%H:%M}."
+        )
 
     def save(self, *args, **kwargs):
         self.clean()
