@@ -20,6 +20,7 @@ urlpatterns = [
     path("api/v1/", include("apps.members.urls")),
     path("api/v1/", include("apps.club.urls")),
     path("api/v1/", include("apps.training.urls")),
+    path("api/v1/", include("apps.notifications.urls")),
     # Schéma de l'API (sert à générer le client Flutter)
     path("api/schema/", SpectacularAPIView.as_view(), name="api-schema"),
 ]

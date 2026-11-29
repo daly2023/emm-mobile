@@ -41,6 +41,7 @@ INSTALLED_APPS = [
     "apps.media",
     "apps.messaging",
     "apps.training",
+    "apps.notifications",
 ]
 
 MIDDLEWARE = [

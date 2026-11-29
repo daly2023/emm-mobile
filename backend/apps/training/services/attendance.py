@@ -13,6 +13,7 @@ from apps.common.api.errors import ApiError
 from apps.members.models import Player
 
 from ..models import Attendance, Session
+from .notices import notify_attendance
 
 ALERT_UNJUSTIFIED_ABSENCES = 3
 
@@ -87,7 +88,9 @@ def save_sheet(session: Session, entries: list[dict], *, by) -> int:
         if player is None:
             raise ApiError("not_in_group", f"{entry['player_id']} n'est pas dans ce groupe.")
         status = entry["status"]
-        Attendance.objects.update_or_create(
+        existing = Attendance.objects.filter(session=session, player=player).first()
+        previous = (existing.status, existing.justified) if existing else None
+        attendance, _ = Attendance.objects.update_or_create(
             session=session,
             player=player,
             defaults={
@@ -98,5 +101,6 @@ def save_sheet(session: Session, entries: list[dict], *, by) -> int:
                 "marked_by": by,
             },
         )
+        notify_attendance(attendance, previous)  # absent ou malade : la famille est prévenue
         saved += 1
     return saved
