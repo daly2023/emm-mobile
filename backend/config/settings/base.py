@@ -152,7 +152,17 @@ SIMPLE_JWT = {
 CHANNEL_LAYERS = {
     "default": {
         "BACKEND": "channels_redis.core.RedisChannelLayer",
-        "CONFIG": {"hosts": [env("REDIS_URL", default="redis://localhost:6379/0")]},
+        "CONFIG": {
+            "hosts": [
+                {
+                    "address": env("REDIS_URL", default="redis://localhost:6379/0"),
+                    # redis-py 8 coupe une lecture après 5 s par défaut, alors que
+                    # channels_redis attend les messages par tranches de 5 s : sans ce
+                    # réglage, « Timeout reading from localhost:6379 » quand le chat est calme.
+                    "socket_timeout": 10,
+                }
+            ]
+        },
     },
 }
 
