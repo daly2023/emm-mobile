@@ -8,6 +8,8 @@ import '../../auth/application/session_controller.dart';
 import '../../auth/presentation/account_created_page.dart';
 import '../../groups/data/groups_api.dart';
 import '../../groups/presentation/my_groups_section.dart';
+import '../../notifications/data/notifications_api.dart';
+import '../../notifications/presentation/notifications_widgets.dart';
 
 /// Onglet Accueil du supporter. Le fil d'actualité (écran 04) viendra ici ;
 /// en attendant : salut, carte de membre, statut de joueur, ce qui arrive.
@@ -27,12 +29,14 @@ class HomePage extends ConsumerWidget {
     final user = session.user!;
     final caps = session.capabilities;
     final fan = user.isFemale ? 'Makarimista' : 'Makarimiste';
+    listenToNewNotifications(ref);
 
     return Scaffold(
       body: RefreshIndicator(
         onRefresh: () async {
           ref.invalidate(myInvitationsProvider);
           ref.invalidate(groupsProvider);
+          ref.invalidate(notificationsProvider);
           await ref.read(sessionProvider.notifier).refreshProfile();
         },
         child: EmmScreenBody(
@@ -50,6 +54,7 @@ class HomePage extends ConsumerWidget {
                     ],
                   ),
                 ),
+                const NotificationBell(),
               ],
             ),
             const SizedBox(height: 18),
@@ -73,6 +78,7 @@ class HomePage extends ConsumerWidget {
                 child: Text('Ajoute un e-mail ou un téléphone dans ton profil pour ne jamais perdre ton compte.'),
               ),
             ],
+            const NotificationsSection(),
             const MyGroupsSection(),
             const EmmSectionTitle('Bientôt dans l\'app'),
             const _SoonTile(icon: Icons.newspaper_rounded, title: 'Actualités & stories', subtitle: 'Le fil du club, les communiqués, les résultats'),
